@@ -45,8 +45,11 @@
 	},
 	"scripts": {
 		"compile": "php -d phar.readonly=0 bin/compile",
-		"test": "phpunit",
-		"test:unit": "phpunit --testsuite Unit",
-		"test:integration": "phpunit --testsuite Integration"
+		"test": [
+			"@test:unit",
+			"@test:integration"
+		],
+		"test:unit": "bash tests/record.sh unit -- phpunit --testsuite Unit",
+		"test:integration": "bash tests/record.sh integration -- phpunit --testsuite Integration"
 	}
 }

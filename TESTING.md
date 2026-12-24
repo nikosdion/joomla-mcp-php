@@ -20,6 +20,10 @@ composer test:unit
 composer test:integration
 ```
 
+## Test Run Records
+
+The Composer scripts above leave one JSON file per suite in `tests/integration/reports/`, with the commit, the PHP version and each test's outcome. This uses Akeeba's `buildfiles` repository, checked out next to this one. Without it the tests run all the same, unrecorded. The folder is ignored by Git.
+
 ## Unit Tests
 
 Unit tests use mocked HTTP clients and do not require a Joomla installation. They cover:
