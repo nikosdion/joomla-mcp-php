@@ -33,7 +33,7 @@ Tests use PHPUnit with two suites, Unit (mocked HTTP clients, no Joomla needed) 
 
 - Tools live in `src/Server/` and are auto-discovered through `#[McpTool]` attributes — no registration file.
 - Call `$this->autologMCPTool()` at the start of every tool method.
-- PHP 8.1+, `declare(strict_types=1)`, PSR-4 namespace `Dionysopoulos\Mcp4Joomla\`, Allman braces, tab indentation (see `code-style.md`).
+- PHP 8.1 to 8.6, `declare(strict_types=1)`, PSR-4 namespace `Dionysopoulos\Mcp4Joomla\`, Allman braces, tab indentation (see `code-style.md`).
 
 ## Git: commit and tag outside the sandbox
 

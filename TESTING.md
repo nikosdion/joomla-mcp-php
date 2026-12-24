@@ -4,7 +4,7 @@ MCP4Joomla uses PHPUnit 10.5 with two test suites: **Unit** and **Integration**.
 
 ## Requirements
 
-- PHP 8.1+
+- PHP 8.1 to 8.6
 - Composer dependencies installed (`composer install`)
 
 ## Running Tests

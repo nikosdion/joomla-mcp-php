@@ -22,7 +22,7 @@ The MCP server covers the core Joomla web services, but also some Akeeba extensi
 
 ## Requirements
 
-* PHP 8.1 or later; PHP 8.4 recommended.
+* PHP 8.1 to 8.6 inclusive; PHP 8.4 recommended.
 * A Joomla 5.2 or later installation, including 6.x
 * A Joomla API token for a Super User account.
 
