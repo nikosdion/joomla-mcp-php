@@ -32,8 +32,8 @@ Unit tests use mocked HTTP clients and do not require a Joomla installation. The
 ### Test Helpers
 
 - **`tests/bootstrap.php`** — Autoloading and the `createJoomlaResponse()` helper function
-- **`tests/Unit/Stubs/TestContainerTrait.php`** — Sets up `Factory` with a mock `Http` wrapped in a real `HttpDecorator`, a `SpyLogger`, and dummy environment variables
-- **`tests/Unit/Stubs/SpyLogger.php`** — PSR-3 logger that records all log calls for assertions
+- **`tests/unit/Stubs/TestContainerTrait.php`** — Sets up `Factory` with a mock `Http` wrapped in a real `HttpDecorator`, a `SpyLogger`, and dummy environment variables
+- **`tests/unit/Stubs/SpyLogger.php`** — PSR-3 logger that records all log calls for assertions
 - **Trait stubs** (`VarToLogStub`, `TitleToAliasStub`, etc.) — Expose private trait methods as public for direct testing
 
 ### How Mocking Works

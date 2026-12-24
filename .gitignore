@@ -44,3 +44,6 @@ composer.phar
 ### User code
 /user_code/*
 !/user_code/HelloWorld.php
+
+# Test run records and PHP notices reports
+/tests/integration/reports/*
