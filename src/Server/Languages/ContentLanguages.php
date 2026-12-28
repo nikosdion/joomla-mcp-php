@@ -197,9 +197,25 @@ class ContentLanguages
 		$http = Factory::getContainer()->get('http');
 		$uri  = $http->getUri('v1/languages/content/' . $id);
 
+		$before   = $this->readLanguage($id)->data->attributes;
 		$postData = $this->prepareReadMergeUpdatePayload($http, (string) $uri, 'languages', $postData, $writableFields);
 
 		$response = $http->patch($uri->toString(), json_encode($postData), ['Content-Type' => 'application/json']);
+
+		// Joomla saves the language, then fails to check it in, because its content languages cannot be checked out. It gives
+		// the same status to a language it does not save, and the message is in the language of the site.
+		if ($response->getStatusCode() === 400)
+		{
+			$after     = $this->readLanguage($id);
+			$unchanged = array_filter(
+				$postData, static fn($value, $field): bool => (string) $value === (string) ($before->$field ?? ''), ARRAY_FILTER_USE_BOTH
+			);
+
+			if ($after->data->attributes != $before || count($unchanged) === count($postData))
+			{
+				return $after;
+			}
+		}
 
 		$this->handlePossibleJoomlaAPIError($response);
 

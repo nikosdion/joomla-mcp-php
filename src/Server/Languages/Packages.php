@@ -47,22 +47,20 @@ class Packages
 		$http = Factory::getContainer()->get('http');
 		$uri  = $http->getUri('v1/languages');
 
-		if ($pageLimit !== null)
-		{
-			$uri->setVar('page[limit]', $pageLimit);
-		}
-
-		if ($pageOffset !== null)
-		{
-			// This endpoint uses page[start] rather than the standard page[offset].
-			$uri->setVar('page[start]', $pageOffset);
-		}
+		// Joomla finds no page but the first one. It has fewer than 100 packages, so we get them all and make the pages here.
+		$uri->setVar('page[limit]', 1000);
 
 		$response = $http->get($uri->toString());
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'languages');
+		$result    = $this->getDataFromResponse($response, 'languages');
+		$pageLimit ??= 20;
+
+		return (object) [
+			'data' => array_slice($result->data, $pageOffset ?? 0, $pageLimit),
+			'meta' => (object) ['total-pages' => (int) ceil(count($result->data) / $pageLimit)],
+		];
 	}
 
 	#[McpTool(
