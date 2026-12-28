@@ -14,10 +14,21 @@ Create an `http-client.env.json` file in this directory (or in the project root)
 {
   "dev": {
     "baseUrl": "https://example.com",
-    "token": "your-joomla-api-token-here"
+    "token": "your-joomla-api-token-here",
+    "updateToken": "only-for-joomlaupdate.http"
   }
 }
 ```
+
+The numbers in the requests are examples. Replace them with the IDs of items on your site.
+
+## Joomla versions
+
+The requests work on Joomla 5.0 and later, unless a comment in the file names a newer version. We ran them on Joomla 5.4.12 and 6.2.2. We did not run the ones which install a language, and prepare or finalize a Joomla update; we compared these with the source code of Joomla. We also used the source code to find which version introduced what.
+
+Older versions ignore a filter they do not know, and return everything.
+
+Items which "must be trashed first" are not deleted unless their state is -2. Joomla 6.0 and later answer 409 when they are not trashed. Joomla 5 answers 204, as if it had deleted them.
 
 ## Content
 
@@ -272,7 +283,7 @@ Depends on the **Web Services - Messages** plugin.
   * `messages_read` Retrieve the information of the specified private message.
   * `messages_create` Create a new private message.
   * `messages_update` Update an existing private message.
-  * `messages_delete` Permanently deletes a private message (must be trashed first).
+  * `messages_delete` Permanently deletes a private message.
 
 ## Newsfeeds
 
@@ -352,7 +363,9 @@ Depends on the **Web Services - Installer** plugin.
 
 ## Joomla Update
 
-API requests to the `com_joomlaupdate` component.
+API requests to the `com_joomlaupdate` component. They need Joomla 5.4 or later.
+
+Depends on the **Web Services - Joomlaupdate** plugin.
 
 * `joomlaupdate.http` Working with Joomla core updates. Implemented by `Server\JoomlaUpdate\JoomlaUpdate`:
   * `joomlaupdate_healthcheck` Check if the Joomla update system is healthy.

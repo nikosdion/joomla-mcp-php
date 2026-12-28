@@ -38,7 +38,7 @@ Content-Type: application/json
 	"state": 0
 }
 
-### Delete custom field
+### Delete custom field (must be trashed first)
 DELETE {{baseUrl}}/api/index.php/v1/fields/content/articles/1
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json

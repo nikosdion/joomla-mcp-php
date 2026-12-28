@@ -1,10 +1,13 @@
+# A path starts with the ID of its adapter, e.g. local-images:/banners. Without one Joomla uses its default folder, which is
+# "files", not "images", unless the options of Media say otherwise.
+
 ### List media adapters
 GET {{baseUrl}}/api/index.php/v1/media/adapters
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 
 ### Get a specific media adapter
-GET {{baseUrl}}/api/index.php/v1/media/adapters/1
+GET {{baseUrl}}/api/index.php/v1/media/adapters/local-images
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 
@@ -15,39 +18,43 @@ Accept: application/vnd.api+json
 
 ### List media files in a subdirectory
 # Query parameters:
-# - path     string  Subdirectory path
-# - adapter  string  Media adapter name
-GET {{baseUrl}}/api/index.php/v1/media/files?path=images/sampledata
+# - path              string  Folder, with its adapter
+# - filter[search]    string  Part of a file name
+# - search_recursive  int     1=also search in subfolders
+GET {{baseUrl}}/api/index.php/v1/media/files?path=local-images:/sampledata
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 
 ### Get a specific media file
-GET {{baseUrl}}/api/index.php/v1/media/files/images/joomla_black.png
+GET {{baseUrl}}/api/index.php/v1/media/files/local-images:/joomla_black.png
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 
 ### Create (upload) a media file
+# content is the file in Base64. Only the file types allowed in the options of Media are accepted.
 POST {{baseUrl}}/api/index.php/v1/media/files
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 Content-Type: application/json
 
 {
-	"path": "images/test.txt",
-	"content": "SGVsbG8gV29ybGQ="
+	"path": "local-images:/test.png",
+	"content": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
 }
 
 ### Update a media file
-PATCH {{baseUrl}}/api/index.php/v1/media/files/images/test.txt
+# Without the path in the body, Joomla looks for the file in its default folder. Another path moves the file.
+PATCH {{baseUrl}}/api/index.php/v1/media/files/local-images:/test.png
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 Content-Type: application/json
 
 {
-	"content": "VXBkYXRlZCBjb250ZW50"
+	"path": "local-images:/test.png",
+	"content": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
 }
 
 ### Delete a media file
-DELETE {{baseUrl}}/api/index.php/v1/media/files/images/test.txt
+DELETE {{baseUrl}}/api/index.php/v1/media/files/local-images:/test.png
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json

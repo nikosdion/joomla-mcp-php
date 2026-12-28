@@ -32,7 +32,7 @@ Content-Type: application/json
 	"state": 0
 }
 
-### Delete custom field group
+### Delete custom field group (must be trashed first)
 DELETE {{baseUrl}}/api/index.php/v1/fields/groups/content/articles/1
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json

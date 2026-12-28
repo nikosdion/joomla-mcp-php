@@ -20,7 +20,10 @@ Content-Type: application/json
 	"catid": 4,
 	"published": 1,
 	"email_to": "john@example.com",
-	"language": "*"
+	"language": "*",
+	"params": {
+		"show_email_form": 1
+	}
 }
 
 ### Update contact
@@ -39,6 +42,7 @@ Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 
 ### Submit contact form
+# The contact must be published, and have show_email_form set to 1 itself: the default of the site does not count.
 POST {{baseUrl}}/api/index.php/v1/contacts/form/1
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json

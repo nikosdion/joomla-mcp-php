@@ -26,6 +26,7 @@ Content-Type: application/json
 }
 
 ### Update content language
+# Joomla saves the change, but answers 400 Check-in failed.
 PATCH {{baseUrl}}/api/index.php/v1/languages/content/1
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json

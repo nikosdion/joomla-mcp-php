@@ -1,33 +1,69 @@
+# Everything here needs Joomla 5.4 or later.
+#
+# These requests are for the automated updates of Joomla. They do not use the API token of a user. They use the update token
+# of the site, which is shown in the options of Joomla Update when automated updates are on. When they are off, or the update
+# channel or the minimum stability is not the default one, Joomla answers 404 to all of them.
+
 ### Health check
+# Joomla 5.4 and later.
 GET {{baseUrl}}/api/index.php/v1/joomlaupdate/healthcheck
-Authorization: Bearer {{token}}
+X-JUpdate-Token: {{updateToken}}
 Accept: application/vnd.api+json
 
 ### Get available update information
-GET {{baseUrl}}/api/index.php/v1/joomlaupdate/update
-Authorization: Bearer {{token}}
+# Joomla 5.4 and later.
+# availableUpdate is null when there is none.
+GET {{baseUrl}}/api/index.php/v1/joomlaupdate/getUpdate
+X-JUpdate-Token: {{updateToken}}
 Accept: application/vnd.api+json
 
 ### Prepare update for installation
-POST {{baseUrl}}/api/index.php/v1/joomlaupdate/update/prepare
-Authorization: Bearer {{token}}
+# Joomla 5.4 and later.
+# Downloads the package. targetVersion must be the version getUpdate returned.
+POST {{baseUrl}}/api/index.php/v1/joomlaupdate/prepareUpdate
+X-JUpdate-Token: {{updateToken}}
 Accept: application/vnd.api+json
 Content-Type: application/json
+
+{
+	"targetVersion": "6.2.2"
+}
 
 ### Finalize update installation
-POST {{baseUrl}}/api/index.php/v1/joomlaupdate/update/finalize
-Authorization: Bearer {{token}}
+# Joomla 5.4 and later.
+# Only after the files of the package were extracted. updateFileName is the filename prepareUpdate returned.
+POST {{baseUrl}}/api/index.php/v1/joomlaupdate/finalizeUpdate
+X-JUpdate-Token: {{updateToken}}
 Accept: application/vnd.api+json
 Content-Type: application/json
+
+{
+	"fromVersion": "6.2.1",
+	"updateFileName": "Joomla_6.2.2-Stable-Update_Package.zip"
+}
 
 ### Send success notification
-POST {{baseUrl}}/api/index.php/v1/joomlaupdate/update/notify/success
-Authorization: Bearer {{token}}
+# Joomla 5.4 and later.
+# Sends an email to the user groups selected in the options of Joomla Update, or to the Super Users if there are none.
+POST {{baseUrl}}/api/index.php/v1/joomlaupdate/notificationSuccess
+X-JUpdate-Token: {{updateToken}}
 Accept: application/vnd.api+json
 Content-Type: application/json
 
+{
+	"fromVersion": "6.2.1",
+	"toVersion": "6.2.2"
+}
+
 ### Send failure notification
-POST {{baseUrl}}/api/index.php/v1/joomlaupdate/update/notify/failed
-Authorization: Bearer {{token}}
+# Joomla 5.4 and later.
+# Sends an email to the user groups selected in the options of Joomla Update, or to the Super Users if there are none.
+POST {{baseUrl}}/api/index.php/v1/joomlaupdate/notificationFailed
+X-JUpdate-Token: {{updateToken}}
 Accept: application/vnd.api+json
 Content-Type: application/json
+
+{
+	"fromVersion": "6.2.1",
+	"toVersion": "6.2.2"
+}

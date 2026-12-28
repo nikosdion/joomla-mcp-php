@@ -17,7 +17,7 @@ Content-Type: application/json
 {
 	"old_url": "/old-page",
 	"new_url": "/new-page",
-	"referer": 301,
+	"header": 301,
 	"published": 1,
 	"comment": "Moved page"
 }

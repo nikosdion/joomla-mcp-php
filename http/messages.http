@@ -9,6 +9,7 @@ Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 
 ### Create private message
+# Joomla sends the message, but answers 404 Resource not found.
 POST {{baseUrl}}/api/index.php/v1/messages
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
@@ -21,6 +22,7 @@ Content-Type: application/json
 }
 
 ### Update private message
+# Does not work: Joomla leaves the message as it is, and sends a new one with these changes.
 PATCH {{baseUrl}}/api/index.php/v1/messages/1
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
@@ -30,7 +32,7 @@ Content-Type: application/json
 	"subject": "Updated Subject"
 }
 
-### Delete private message (must be trashed first)
+### Delete private message
 DELETE {{baseUrl}}/api/index.php/v1/messages/1
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json

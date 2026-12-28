@@ -9,6 +9,7 @@ Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 
 ### Create privacy request
+# Fails when the site cannot send email.
 POST {{baseUrl}}/api/index.php/v1/privacy/requests
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
@@ -20,6 +21,7 @@ Content-Type: application/json
 }
 
 ### Export privacy request data
+# The user must have confirmed the request, otherwise Joomla answers 404.
 GET {{baseUrl}}/api/index.php/v1/privacy/requests/export/1
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json

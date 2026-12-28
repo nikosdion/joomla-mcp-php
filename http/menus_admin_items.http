@@ -21,6 +21,7 @@ Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 
 ### Create administrator menu item
+# The menu must exist. Joomla 5.4.11, 6.2.1 and later refuse to add items to "main", its own menu.
 POST {{baseUrl}}/api/index.php/v1/menus/administrator/items
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
@@ -29,7 +30,7 @@ Content-Type: application/json
 {
 	"title": "Test Admin Menu Item",
 	"alias": "test-admin-menu-item",
-	"menutype": "main",
+	"menutype": "test-admin-menu",
 	"type": "component",
 	"link": "index.php?option=com_content",
 	"parent_id": 1,
@@ -38,16 +39,18 @@ Content-Type: application/json
 }
 
 ### Update administrator menu item
+# The type is required.
 PATCH {{baseUrl}}/api/index.php/v1/menus/administrator/items/1
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 Content-Type: application/json
 
 {
+	"type": "component",
 	"published": 0
 }
 
-### Delete administrator menu item
+### Delete administrator menu item (must be trashed first)
 DELETE {{baseUrl}}/api/index.php/v1/menus/administrator/items/1
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json

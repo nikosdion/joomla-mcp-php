@@ -1,7 +1,7 @@
 ### Akeeba Ticket System — REST API (Joomla API application)
 ###
 ### Variables — configure in http-client.env.json or override here:
-###   baseUrl  : root URL of the Joomla API application, e.g. https://example.com/api
+###   baseUrl  : URL of the site, e.g. https://example.com
 ###   token    : Joomla API Bearer token (base64-encoded sha256:uid:secret)
 ###   catId    : ATS category ID to use when creating tickets
 ###   ticketId : ID of an existing ticket (fill in after creation)
@@ -17,12 +17,12 @@
 # ============================================================
 
 ### T1 — List ATS categories
-GET {{baseUrl}}/index.php/v1/ats/categories
+GET {{baseUrl}}/api/index.php/v1/ats/categories
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 
 ### T2 — Show a single category
-GET {{baseUrl}}/index.php/v1/ats/categories/{{catId}}
+GET {{baseUrl}}/api/index.php/v1/ats/categories/{{catId}}
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 
@@ -35,7 +35,7 @@ Accept: application/vnd.api+json
 ### T3 — Create a ticket
 # Note: content_html is the opening post body; priority is required when
 # the "Ticket priorities" component option is enabled.
-POST {{baseUrl}}/index.php/v1/ats/tickets
+POST {{baseUrl}}/api/index.php/v1/ats/tickets
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 Content-Type: application/json
@@ -51,21 +51,21 @@ Content-Type: application/json
 ###
 
 ### T4 — List all tickets
-GET {{baseUrl}}/index.php/v1/ats/tickets
+GET {{baseUrl}}/api/index.php/v1/ats/tickets
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 
 ###
 
 ### T5 — Show a single ticket
-GET {{baseUrl}}/index.php/v1/ats/tickets/{{ticketId}}
+GET {{baseUrl}}/api/index.php/v1/ats/tickets/{{ticketId}}
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 
 ###
 
 ### T6 — Update a ticket (change title and/or status)
-PATCH {{baseUrl}}/index.php/v1/ats/tickets/{{ticketId}}
+PATCH {{baseUrl}}/api/index.php/v1/ats/tickets/{{ticketId}}
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 Content-Type: application/json
@@ -78,14 +78,15 @@ Content-Type: application/json
 ###
 
 ### T7 — Show ticket with embedded posts
-GET {{baseUrl}}/index.php/v1/ats/tickets/{{ticketId}}?include=posts
+# The posts are in the "posts" attribute of the ticket.
+GET {{baseUrl}}/api/index.php/v1/ats/tickets/{{ticketId}}?include=posts
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 
 ###
 
 ### T24 — Delete a ticket
-DELETE {{baseUrl}}/index.php/v1/ats/tickets/{{ticketId}}
+DELETE {{baseUrl}}/api/index.php/v1/ats/tickets/{{ticketId}}
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 
@@ -96,7 +97,7 @@ Accept: application/vnd.api+json
 # ============================================================
 
 ### T8 — Create a post (reply) under a ticket — nested route
-POST {{baseUrl}}/index.php/v1/ats/tickets/{{ticketId}}/posts
+POST {{baseUrl}}/api/index.php/v1/ats/tickets/{{ticketId}}/posts
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 Content-Type: application/json
@@ -109,21 +110,21 @@ Content-Type: application/json
 ###
 
 ### T9 — List posts for a ticket — nested route
-GET {{baseUrl}}/index.php/v1/ats/tickets/{{ticketId}}/posts
+GET {{baseUrl}}/api/index.php/v1/ats/tickets/{{ticketId}}/posts
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 
 ###
 
 ### T10 — Show a single post
-GET {{baseUrl}}/index.php/v1/ats/posts/{{postId}}
+GET {{baseUrl}}/api/index.php/v1/ats/posts/{{postId}}
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 
 ###
 
 ### T11 — Update a post
-PATCH {{baseUrl}}/index.php/v1/ats/posts/{{postId}}
+PATCH {{baseUrl}}/api/index.php/v1/ats/posts/{{postId}}
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 Content-Type: application/json
@@ -135,14 +136,14 @@ Content-Type: application/json
 ###
 
 ### T12 — List all posts (standalone)
-GET {{baseUrl}}/index.php/v1/ats/posts
+GET {{baseUrl}}/api/index.php/v1/ats/posts
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 
 ###
 
 ### T23 — Delete a post
-DELETE {{baseUrl}}/index.php/v1/ats/posts/{{postId}}
+DELETE {{baseUrl}}/api/index.php/v1/ats/posts/{{postId}}
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 
@@ -155,7 +156,7 @@ Accept: application/vnd.api+json
 ### T13 — Upload an attachment to a post (multipart/form-data)
 # PhpStorm sends the file via a multipart body; adjust the filename path
 # to point at a real local file before running.
-POST {{baseUrl}}/index.php/v1/ats/posts/{{postId}}/attachments
+POST {{baseUrl}}/api/index.php/v1/ats/posts/{{postId}}/attachments
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 Content-Type: multipart/form-data; boundary=WebKitFormBoundary
@@ -174,7 +175,7 @@ This is a test attachment for ATS API testing.
 ###
 
 ### T14 — Show a single attachment (includes file_size)
-GET {{baseUrl}}/index.php/v1/ats/attachments/{{attId}}
+GET {{baseUrl}}/api/index.php/v1/ats/attachments/{{attId}}
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 
@@ -182,27 +183,27 @@ Accept: application/vnd.api+json
 
 ### T15 — Download attachment as a binary file
 # The response is the raw file bytes with a Content-Disposition: attachment header.
-GET {{baseUrl}}/index.php/v1/ats/attachments/{{attId}}/download
+GET {{baseUrl}}/api/index.php/v1/ats/attachments/{{attId}}/download
 Authorization: Bearer {{token}}
 
 ###
 
 ### T16 — List all attachments (standalone)
-GET {{baseUrl}}/index.php/v1/ats/attachments
+GET {{baseUrl}}/api/index.php/v1/ats/attachments
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 
 ###
 
 ### T17 — List attachments for a specific post (nested route)
-GET {{baseUrl}}/index.php/v1/ats/posts/{{postId}}/attachments
+GET {{baseUrl}}/api/index.php/v1/ats/posts/{{postId}}/attachments
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 
 ###
 
 ### T21 — Delete an attachment
-DELETE {{baseUrl}}/index.php/v1/ats/attachments/{{attId}}
+DELETE {{baseUrl}}/api/index.php/v1/ats/attachments/{{attId}}
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 
@@ -213,7 +214,7 @@ Accept: application/vnd.api+json
 # ============================================================
 
 ### T18 — Create a manager note under a ticket — nested route
-POST {{baseUrl}}/index.php/v1/ats/tickets/{{ticketId}}/notes
+POST {{baseUrl}}/api/index.php/v1/ats/tickets/{{ticketId}}/notes
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 Content-Type: application/json
@@ -226,21 +227,21 @@ Content-Type: application/json
 ###
 
 ### T19 — List manager notes for a ticket — nested route
-GET {{baseUrl}}/index.php/v1/ats/tickets/{{ticketId}}/notes
+GET {{baseUrl}}/api/index.php/v1/ats/tickets/{{ticketId}}/notes
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 
 ###
 
 ### T20 — Show a single manager note
-GET {{baseUrl}}/index.php/v1/ats/notes/{{noteId}}
+GET {{baseUrl}}/api/index.php/v1/ats/notes/{{noteId}}
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 
 ###
 
 ### T22 — Delete a manager note
-DELETE {{baseUrl}}/index.php/v1/ats/notes/{{noteId}}
+DELETE {{baseUrl}}/api/index.php/v1/ats/notes/{{noteId}}
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 

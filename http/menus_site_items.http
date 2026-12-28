@@ -21,6 +21,7 @@ Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 
 ### Create site menu item
+# "request" has what the page asks for, here the article. The ID in the link is not enough.
 POST {{baseUrl}}/api/index.php/v1/menus/site/items
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
@@ -32,22 +33,30 @@ Content-Type: application/json
 	"menutype": "mainmenu",
 	"type": "component",
 	"link": "index.php?option=com_content&view=article&id=1",
+	"request": {
+		"id": 1
+	},
 	"parent_id": 1,
 	"published": 1,
 	"language": "*"
 }
 
 ### Update site menu item
+# The type is required, and so is "request" when the page asks for something.
 PATCH {{baseUrl}}/api/index.php/v1/menus/site/items/101
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 Content-Type: application/json
 
 {
+	"type": "component",
+	"request": {
+		"id": 1
+	},
 	"published": 0
 }
 
-### Delete site menu item
+### Delete site menu item (must be trashed first)
 DELETE {{baseUrl}}/api/index.php/v1/menus/site/items/101
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
