@@ -76,7 +76,7 @@ class Overrides
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'languages');
+		return $this->getDataFromResponse($response, 'overrides');
 	}
 
 	#[McpTool(
@@ -100,7 +100,7 @@ class Overrides
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'languages');
+		return $this->getDataFromResponse($response, 'overrides');
 	}
 
 	#[McpTool(
@@ -131,7 +131,7 @@ class Overrides
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'languages');
+		return $this->getDataFromResponse($response, 'overrides');
 	}
 
 	#[McpTool(
@@ -157,13 +157,13 @@ class Overrides
 		$http = Factory::getContainer()->get('http');
 		$uri  = $http->getUri('v1/languages/overrides/site/' . $language . '/' . $key);
 
-		$postData = $this->prepareReadMergeUpdatePayload($http, (string) $uri, 'languages', $postData, $writableFields);
+		$postData = $this->prepareReadMergeUpdatePayload($http, (string) $uri, 'overrides', $postData, $writableFields);
 
 		$response = $http->patch($uri->toString(), json_encode($postData), ['Content-Type' => 'application/json']);
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'languages');
+		return $this->getDataFromResponse($response, 'overrides');
 	}
 
 	#[McpTool(
@@ -235,7 +235,7 @@ class Overrides
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'languages');
+		return $this->getDataFromResponse($response, 'overrides');
 	}
 
 	#[McpTool(
@@ -259,7 +259,7 @@ class Overrides
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'languages');
+		return $this->getDataFromResponse($response, 'overrides');
 	}
 
 	#[McpTool(
@@ -290,7 +290,7 @@ class Overrides
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'languages');
+		return $this->getDataFromResponse($response, 'overrides');
 	}
 
 	#[McpTool(
@@ -316,13 +316,13 @@ class Overrides
 		$http = Factory::getContainer()->get('http');
 		$uri  = $http->getUri('v1/languages/overrides/administrator/' . $language . '/' . $key);
 
-		$postData = $this->prepareReadMergeUpdatePayload($http, (string) $uri, 'languages', $postData, $writableFields);
+		$postData = $this->prepareReadMergeUpdatePayload($http, (string) $uri, 'overrides', $postData, $writableFields);
 
 		$response = $http->patch($uri->toString(), json_encode($postData), ['Content-Type' => 'application/json']);
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'languages');
+		return $this->getDataFromResponse($response, 'overrides');
 	}
 
 	#[McpTool(
@@ -355,44 +355,37 @@ class Overrides
 
 	#[McpTool(
 		name: 'languages_overrides_search',
-		description: 'Search language strings for creating overrides',
+		description: 'Search the language strings of the Joomla administrator, to find the key to override. Searches a copy which languages_overrides_cache_refresh makes; use that first. Returns up to 10 strings.',
 		annotations: new ToolAnnotations(readOnlyHint: true)
 	)]
 	public function searchOverrides(
-		#[Schema(description: 'The language code, e.g. "en-GB"')]
-		string $language,
-		#[Schema(description: 'The string to search for')]
+		#[Schema(description: 'The text to search for', minLength: 1)]
 		string $searchString,
-		#[Schema(description: 'The type of search: "constant" or "value"')]
-		?string $searchType = null
+		#[Schema(description: 'Where to search: "constant" for the language keys, "value" for the translated text', enum: ['constant', 'value'])]
+		string $searchType = 'value'
 	)
 	{
 		$this->autologMCPTool();
 
 		/** @var HttpDecorator $http */
-		$http = Factory::getContainer()->get('http');
-		$uri  = $http->getUri('v1/languages/overrides/search');
-
-		$uri->setVar('filter[language]', $language);
-		$uri->setVar('filter[searchstring]', $searchString);
-
-		if ($searchType !== null)
-		{
-			$uri->setVar('filter[searchtype]', $searchType);
-		}
-
-		$response = $http->get($uri->toString());
+		$http     = Factory::getContainer()->get('http');
+		$uri      = $http->getUri('v1/languages/overrides/search');
+		$response = $http->post(
+			$uri->toString(),
+			json_encode(['searchstring' => $searchString, 'searchtype' => $searchType]),
+			['Content-Type' => 'application/json']
+		);
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'languages');
+		return $this->getDataFromResponse($response, 'strings');
 	}
 
 	#[McpTool(
 		name: 'languages_overrides_cache_refresh',
-		description: 'Refresh the language override search cache'
+		description: 'Refresh the copy of the language strings which languages_overrides_search searches'
 	)]
-	public function refreshCache()
+	public function refreshCache(): bool
 	{
 		$this->autologMCPTool();
 
@@ -404,6 +397,7 @@ class Overrides
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'languages');
+		// The reply is empty.
+		return true;
 	}
 }

@@ -39,7 +39,7 @@ class FieldGroups
 		annotations: new ToolAnnotations(readOnlyHint: true)
 	)]
 	public function listFieldGroups(
-		#[Schema(description: 'The field group context, e.g. "com_content.article"')]
+		#[Schema(description: 'The context: "content/articles", "content/categories", "contacts/contact", "contacts/mail", "contacts/categories" or "users"')]
 		string $context,
 		#[Schema(description: 'Search filter for field group titles')]
 		?string $filterSearch = null,
@@ -81,7 +81,7 @@ class FieldGroups
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'fieldgroups');
+		return $this->getDataFromResponse($response, 'groups');
 	}
 
 	#[McpTool(
@@ -90,7 +90,7 @@ class FieldGroups
 		annotations: new ToolAnnotations(readOnlyHint: true)
 	)]
 	public function readFieldGroup(
-		#[Schema(description: 'The field group context, e.g. "com_content.article"')]
+		#[Schema(description: 'The context: "content/articles", "content/categories", "contacts/contact", "contacts/mail", "contacts/categories" or "users"')]
 		string $context,
 		#[Schema(description: 'The ID of the field group to retrieve')]
 		int $id
@@ -105,7 +105,7 @@ class FieldGroups
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'fieldgroups');
+		return $this->getDataFromResponse($response, 'groups');
 	}
 
 	#[McpTool(
@@ -113,7 +113,7 @@ class FieldGroups
 		description: 'Create a new custom field group'
 	)]
 	public function createFieldGroup(
-		#[Schema(description: 'The field group context, e.g. "com_content.article"')]
+		#[Schema(description: 'The context: "content/articles", "content/categories", "contacts/contact", "contacts/mail", "contacts/categories" or "users"')]
 		string $context,
 		#[Schema(description: 'Field group title')]
 		string $title,
@@ -153,7 +153,7 @@ class FieldGroups
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'fieldgroups');
+		return $this->getDataFromResponse($response, 'groups');
 	}
 
 	#[McpTool(
@@ -162,7 +162,7 @@ class FieldGroups
 		annotations: new ToolAnnotations(idempotentHint: true)
 	)]
 	public function updateFieldGroup(
-		#[Schema(description: 'The field group context, e.g. "com_content.article"')]
+		#[Schema(description: 'The context: "content/articles", "content/categories", "contacts/contact", "contacts/mail", "contacts/categories" or "users"')]
 		string $context,
 		#[Schema(description: 'The ID of the field group to update')]
 		int $id,
@@ -201,13 +201,13 @@ class FieldGroups
 		$http = Factory::getContainer()->get('http');
 		$uri  = $http->getUri('v1/fields/groups/' . $context . '/' . $id);
 
-		$postData = $this->prepareReadMergeUpdatePayload($http, (string) $uri, 'fieldgroups', $postData, $writableFields);
+		$postData = $this->prepareReadMergeUpdatePayload($http, (string) $uri, 'groups', $postData, $writableFields);
 
 		$response = $http->patch($uri->toString(), json_encode($postData), ['Content-Type' => 'application/json']);
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'fieldgroups');
+		return $this->getDataFromResponse($response, 'groups');
 	}
 
 	#[McpTool(
@@ -216,7 +216,7 @@ class FieldGroups
 		annotations: new ToolAnnotations(destructiveHint: true)
 	)]
 	public function deleteFieldGroup(
-		#[Schema(description: 'The field group context, e.g. "com_content.article"')]
+		#[Schema(description: 'The context: "content/articles", "content/categories", "contacts/contact", "contacts/mail", "contacts/categories" or "users"')]
 		string $context,
 		#[Schema(description: 'The ID of the field group to delete')]
 		int $id

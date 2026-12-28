@@ -65,7 +65,7 @@ class ContentHistory
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'contenthistory');
+		return $this->getDataFromResponse($response, 'history');
 	}
 
 	#[McpTool(
@@ -91,7 +91,7 @@ class ContentHistory
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'contenthistory');
+		return $this->getDataFromResponse($response, 'history');
 	}
 
 	#[McpTool(

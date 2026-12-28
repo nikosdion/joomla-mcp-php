@@ -82,6 +82,6 @@ class Extensions
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'extensions');
+		return $this->getDataFromResponse($response, 'manage');
 	}
 }

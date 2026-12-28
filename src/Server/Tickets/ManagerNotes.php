@@ -48,7 +48,7 @@ class ManagerNotes
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'notes');
+		return $this->getDataFromResponse($response, 'managernotes');
 	}
 
 	#[McpTool(
@@ -70,7 +70,7 @@ class ManagerNotes
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'notes');
+		return $this->getDataFromResponse($response, 'managernotes');
 	}
 
 	#[McpTool(
@@ -99,7 +99,7 @@ class ManagerNotes
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'notes');
+		return $this->getDataFromResponse($response, 'managernotes');
 	}
 
 	#[McpTool(

@@ -84,7 +84,7 @@ class Redirects
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'redirects');
+		return $this->getDataFromResponse($response, 'links');
 	}
 
 	#[McpTool(
@@ -106,7 +106,7 @@ class Redirects
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'redirects');
+		return $this->getDataFromResponse($response, 'links');
 	}
 
 	#[McpTool(
@@ -149,7 +149,7 @@ class Redirects
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'redirects');
+		return $this->getDataFromResponse($response, 'links');
 	}
 
 	#[McpTool(
@@ -192,13 +192,13 @@ class Redirects
 		$http = Factory::getContainer()->get('http');
 		$uri  = $http->getUri('v1/redirects/' . $id);
 
-		$postData = $this->prepareReadMergeUpdatePayload($http, (string) $uri, 'redirects', $postData, $writableFields);
+		$postData = $this->prepareReadMergeUpdatePayload($http, (string) $uri, 'links', $postData, $writableFields);
 
 		$response = $http->patch($uri->toString(), json_encode($postData), ['Content-Type' => 'application/json']);
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'redirects');
+		return $this->getDataFromResponse($response, 'links');
 	}
 
 	#[McpTool(
@@ -220,7 +220,7 @@ class Redirects
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'redirects');
+		return $this->getDataFromResponse($response, 'links');
 	}
 
 	#[McpTool(

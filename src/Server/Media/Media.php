@@ -47,7 +47,7 @@ class Media
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'media-adapters');
+		return $this->getDataFromResponse($response, 'adapters');
 	}
 
 	#[McpTool(
@@ -69,7 +69,7 @@ class Media
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'media-adapters');
+		return $this->getDataFromResponse($response, 'adapters');
 	}
 
 	#[McpTool(
@@ -118,7 +118,7 @@ class Media
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'media-files');
+		return $this->getDataFromResponse($response, 'media');
 	}
 
 	#[McpTool(
@@ -140,7 +140,7 @@ class Media
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'media-files');
+		return $this->getDataFromResponse($response, 'media');
 	}
 
 	#[McpTool(
@@ -171,7 +171,7 @@ class Media
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'media-files');
+		return $this->getDataFromResponse($response, 'media');
 	}
 
 	#[McpTool(
@@ -198,13 +198,13 @@ class Media
 		$http = Factory::getContainer()->get('http');
 		$uri  = $http->getUri('v1/media/files/' . $path);
 
-		$postData = $this->prepareReadMergeUpdatePayload($http, (string) $uri, 'media-files', $postData, $writableFields);
+		$postData = $this->prepareReadMergeUpdatePayload($http, (string) $uri, 'media', $postData, $writableFields);
 
 		$response = $http->patch($uri->toString(), json_encode($postData), ['Content-Type' => 'application/json']);
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'media-files');
+		return $this->getDataFromResponse($response, 'media');
 	}
 
 	#[McpTool(

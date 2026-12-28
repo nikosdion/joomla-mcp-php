@@ -39,7 +39,7 @@ class Fields
 		annotations: new ToolAnnotations(readOnlyHint: true)
 	)]
 	public function listFields(
-		#[Schema(description: 'The field context, e.g. "com_content.article"')]
+		#[Schema(description: 'The context: "content/articles", "content/categories", "contacts/contact", "contacts/mail", "contacts/categories" or "users"')]
 		string $context,
 		#[Schema(description: 'Search filter for field titles')]
 		?string $filterSearch = null,
@@ -90,7 +90,7 @@ class Fields
 		annotations: new ToolAnnotations(readOnlyHint: true)
 	)]
 	public function readField(
-		#[Schema(description: 'The field context, e.g. "com_content.article"')]
+		#[Schema(description: 'The context: "content/articles", "content/categories", "contacts/contact", "contacts/mail", "contacts/categories" or "users"')]
 		string $context,
 		#[Schema(description: 'The ID of the field to retrieve')]
 		int $id
@@ -113,7 +113,7 @@ class Fields
 		description: 'Create a new custom field'
 	)]
 	public function createField(
-		#[Schema(description: 'The field context, e.g. "com_content.article"')]
+		#[Schema(description: 'The context: "content/articles", "content/categories", "contacts/contact", "contacts/mail", "contacts/categories" or "users"')]
 		string $context,
 		#[Schema(description: 'Field title')]
 		string $title,
@@ -177,7 +177,7 @@ class Fields
 		annotations: new ToolAnnotations(idempotentHint: true)
 	)]
 	public function updateField(
-		#[Schema(description: 'The field context, e.g. "com_content.article"')]
+		#[Schema(description: 'The context: "content/articles", "content/categories", "contacts/contact", "contacts/mail", "contacts/categories" or "users"')]
 		string $context,
 		#[Schema(description: 'The ID of the field to update')]
 		int $id,
@@ -246,7 +246,7 @@ class Fields
 		annotations: new ToolAnnotations(destructiveHint: true)
 	)]
 	public function deleteField(
-		#[Schema(description: 'The field context, e.g. "com_content.article"')]
+		#[Schema(description: 'The context: "content/articles", "content/categories", "contacts/contact", "contacts/mail", "contacts/categories" or "users"')]
 		string $context,
 		#[Schema(description: 'The ID of the field to delete')]
 		int $id

@@ -34,7 +34,7 @@ class ManagerNotesTest extends TestCase
 	{
 		$body = json_encode([
 			'data' => [
-				['type' => 'notes', 'id' => '1', 'attributes' => ['note_html' => '<p>Internal note</p>']],
+				['type' => 'managernotes', 'id' => '1', 'attributes' => ['note_html' => '<p>Internal note</p>']],
 			],
 		]);
 
@@ -48,13 +48,13 @@ class ManagerNotesTest extends TestCase
 
 		$this->assertIsObject($result);
 		$this->assertCount(1, $result->data);
-		$this->assertSame('notes', $result->data[0]->type);
+		$this->assertSame('managernotes', $result->data[0]->type);
 	}
 
 	public function testReadNote(): void
 	{
 		$body = json_encode([
-			'data' => ['type' => 'notes', 'id' => '3', 'attributes' => ['note_html' => '<p>Note</p>']],
+			'data' => ['type' => 'managernotes', 'id' => '3', 'attributes' => ['note_html' => '<p>Note</p>']],
 		]);
 
 		$this->mockHttp
@@ -66,13 +66,13 @@ class ManagerNotesTest extends TestCase
 		$result = $this->managerNotes->readNote(3);
 
 		$this->assertIsObject($result);
-		$this->assertSame('notes', $result->data->type);
+		$this->assertSame('managernotes', $result->data->type);
 	}
 
 	public function testCreateNote(): void
 	{
 		$body = json_encode([
-			'data' => ['type' => 'notes', 'id' => '20', 'attributes' => ['note_html' => '<p>Manager note</p>']],
+			'data' => ['type' => 'managernotes', 'id' => '20', 'attributes' => ['note_html' => '<p>Manager note</p>']],
 		]);
 
 		$this->mockHttp
@@ -91,7 +91,7 @@ class ManagerNotesTest extends TestCase
 		$result = $this->managerNotes->createNote(10, '<p>Manager note</p>');
 
 		$this->assertIsObject($result);
-		$this->assertSame('notes', $result->data->type);
+		$this->assertSame('managernotes', $result->data->type);
 	}
 
 	public function testDeleteNote(): void

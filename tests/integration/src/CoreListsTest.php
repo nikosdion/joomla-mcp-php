@@ -35,7 +35,7 @@ final class CoreListsTest extends IntegrationTestCase
 		'installer_extensions_list'      => [],
 		'languages_content_list'         => [],
 		'languages_overrides_admin_list' => ['language' => 'en-GB'],
-		'languages_overrides_search'     => ['language' => 'en-GB', 'searchString' => 'JSAVE', 'searchType' => 'constant'],
+		'languages_overrides_search'     => ['searchString' => 'JSAVE', 'searchType' => 'constant'],
 		'languages_overrides_site_list'  => ['language' => 'en-GB'],
 		'languages_packages_list'        => [],
 		'media_adapters_list'            => [],
@@ -87,6 +87,16 @@ final class CoreListsTest extends IntegrationTestCase
 		}
 
 		$this->assertIsArray(self::call($tool, $arguments)->data);
+	}
+
+	public function testLanguageStringSearch(): void
+	{
+		$this->assertTrue(self::call('languages_overrides_cache_refresh'));
+
+		$ids = static fn(array $arguments): array => array_column(self::call('languages_overrides_search', $arguments)->data, 'id');
+
+		$this->assertContains('JCANCEL', $ids(['searchString' => 'JCANCEL', 'searchType' => 'constant']));
+		$this->assertNotContains('JCANCEL', $ids(['searchString' => 'JCANCEL']));
 	}
 
 	/**
