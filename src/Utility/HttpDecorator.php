@@ -257,11 +257,19 @@ final class HttpDecorator implements ClientInterface
 	 * @param   string  $path  The relative API path WITHOUT leading and trailing slashes, WITH leading `/v1`.
 	 *
 	 * @return  Uri
+	 * @throws  \RuntimeException  When the path would reach another part of the API.
 	 * @throws  \Psr\Container\ContainerExceptionInterface
 	 * @throws  \Psr\Container\NotFoundExceptionInterface
 	 */
 	public function getUri(string $path): Uri
 	{
+		// Some tools put their arguments in the path. cURL resolves "..", so that they could reach any part of the API, including
+		// those the user chose not to offer. A "?" or "#" would cut off the rest of the path.
+		if (preg_match('/[?#\x00-\x1F\x7F]/', $path) || array_intersect(preg_split('#[/\\\\]#', rawurldecode($path)), ['.', '..']))
+		{
+			throw new \RuntimeException('An argument has characters which are not allowed in the address of an API request.');
+		}
+
 		/** @var array $env */
 		$env = $this->container->get('env');
 

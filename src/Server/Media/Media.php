@@ -101,6 +101,7 @@ class Media
 
 		if ($path !== null)
 		{
+			$this->checkPath($path);
 			$uri->setVar('path', $path);
 		}
 
@@ -155,6 +156,7 @@ class Media
 	)
 	{
 		$this->autologMCPTool();
+		$this->checkPath($path);
 
 		$postData = [
 			'path'    => $path,
@@ -257,6 +259,21 @@ class Media
 	 */
 	private function encodePath(string $path): string
 	{
-		return str_replace(['%2F', '%3A'], ['/', ':'], rawurlencode(rawurldecode($path)));
+		$path = rawurldecode($path);
+		$this->checkPath($path);
+
+		return str_replace(['%2F', '%3A'], ['/', ':'], rawurlencode($path));
+	}
+
+	/**
+	 * Refuses paths which leave their folder. cURL resolves the ".." in an address, so that such a path could reach any part of
+	 * the API, including those the user chose not to offer.
+	 */
+	private function checkPath(string $path): void
+	{
+		if (array_intersect(preg_split('#[/\\\\]#', $path), ['.', '..']) || preg_match('/[\x00-\x1F\x7F]/', $path))
+		{
+			throw new \RuntimeException('The path must not have “.” or “..” as the name of a folder, or control characters.');
+		}
 	}
 }

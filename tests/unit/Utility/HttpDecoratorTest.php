@@ -209,4 +209,31 @@ class HttpDecoratorTest extends TestCase
 
 		$this->decorator->setOption('timeout', 30);
 	}
+
+	/**
+	 * Tools put some of their arguments in the address. cURL resolves the ".." in it, and "?" and "#" cut it short.
+	 */
+	public function testGetUriRefusesToReachOtherParts(): void
+	{
+		foreach ([
+			'v1/fields/../users/5', 'v1/fields/%2e%2E/users/5', 'v1/fields/..%2Fusers/5', 'v1/fields/..\\users/5', 'v1/config/.', 'v1/config/..',
+			'v1/users/5?x=/1', 'v1/users/5#/1', "v1/users/5\n/1",
+		] as $path)
+		{
+			try
+			{
+				$this->decorator->getUri($path);
+			}
+			catch (\RuntimeException $e)
+			{
+				$this->assertStringContainsString('address', $e->getMessage());
+
+				continue;
+			}
+
+			$this->fail('It accepts ' . $path);
+		}
+
+		$this->assertStringEndsWith('/v1/media/files/a:/b..c%3F.png', (string) $this->decorator->getUri('v1/media/files/a:/b..c%3F.png'));
+	}
 }
