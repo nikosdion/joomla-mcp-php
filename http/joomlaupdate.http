@@ -3,6 +3,8 @@
 # These requests are for the automated updates of Joomla. They do not use the API token of a user. They use the update token
 # of the site, which is shown in the options of Joomla Update when automated updates are on. When they are off, or the update
 # channel or the minimum stability is not the default one, Joomla answers 404 to all of them.
+#
+# The API returns the update token too, as update_token in GET v1/config/com_joomlaupdate, to users who may see these options.
 
 ### Health check
 # Joomla 5.4 and later.
@@ -28,6 +30,30 @@ Content-Type: application/json
 {
 	"targetVersion": "6.2.2"
 }
+
+### Start extracting the update
+# Joomla 5.4 and later.
+# This replaces the files of the site. It is a separate script, not part of the API. The password is in the reply to
+# prepareUpdate, and works for 90 minutes.
+POST {{baseUrl}}/administrator/components/com_joomlaupdate/extract.php
+Content-Type: application/x-www-form-urlencoded
+
+task=startExtract&password={{extractPassword}}
+
+### Go on extracting the update
+# Joomla 5.4 and later.
+# Repeat this with the instance of the last reply, URL-encoded, until its "done" is true.
+POST {{baseUrl}}/administrator/components/com_joomlaupdate/extract.php
+Content-Type: application/x-www-form-urlencoded
+
+task=stepExtract&password={{extractPassword}}&instance={{extractInstance}}
+
+### Finish extracting the update
+# Joomla 5.4 and later.
+POST {{baseUrl}}/administrator/components/com_joomlaupdate/extract.php
+Content-Type: application/x-www-form-urlencoded
+
+task=finalizeUpdate&password={{extractPassword}}
 
 ### Finalize update installation
 # Joomla 5.4 and later.
