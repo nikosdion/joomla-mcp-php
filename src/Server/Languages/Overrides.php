@@ -14,7 +14,6 @@ use Dionysopoulos\Mcp4Joomla\Utility\AutoLoggingTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\GetDataFromResponseTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\HandleJoomlaAPIErrorTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\HttpDecorator;
-use Dionysopoulos\Mcp4Joomla\Utility\ReadMergeUpdateTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\VarToLogTrait;
 use PhpMcp\Schema\ToolAnnotations;
 use PhpMcp\Server\Attributes\McpTool;
@@ -29,15 +28,27 @@ class Overrides
 	use GetDataFromResponseTrait;
 	use VarToLogTrait;
 	use AutoLoggingTrait;
-	use ReadMergeUpdateTrait;
+
+	/**
+	 * The page size which gets every override.
+	 */
+	private const ALL = 1000000;
+
+	/**
+	 * When Joomla answered our last change, in nanoseconds of the monotonic clock. Null before the first one.
+	 */
+	private static ?int $lastChange = null;
 
 	// =========================================================================
 	// Site language overrides
+	//
+	// Read only. Joomla's API saves a new or changed site override as an administrator override, and it answers every
+	// request to delete one with an error.
 	// =========================================================================
 
 	#[McpTool(
 		name: 'languages_overrides_site_list',
-		description: 'List site language overrides for a given language',
+		description: 'List site language overrides for a given language. Joomla\'s API cannot create, change or delete them.',
 		annotations: new ToolAnnotations(readOnlyHint: true)
 	)]
 	public function listSiteOverrides(
@@ -74,7 +85,7 @@ class Overrides
 
 	#[McpTool(
 		name: 'languages_overrides_site_read',
-		description: 'Retrieve a specific site language override',
+		description: 'Retrieve a specific site language override. Joomla\'s API cannot create, change or delete it.',
 		annotations: new ToolAnnotations(readOnlyHint: true)
 	)]
 	public function readSiteOverride(
@@ -86,101 +97,9 @@ class Overrides
 	{
 		$this->autologMCPTool();
 
-		/** @var HttpDecorator $http */
-		$http     = Factory::getContainer()->get('http');
-		$uri      = $http->getUri('v1/languages/overrides/site/' . $language . '/' . $key);
-		$response = $http->get($uri->toString());
+		$overrides = $this->listSiteOverrides($language, pageLimit: self::ALL)->data;
 
-		$this->handlePossibleJoomlaAPIError($response);
-
-		return $this->getDataFromResponse($response, 'overrides');
-	}
-
-	#[McpTool(
-		name: 'languages_overrides_site_create',
-		description: 'Create a new site language override'
-	)]
-	public function createSiteOverride(
-		#[Schema(description: 'The language code, e.g. "en-GB"')]
-		string $language,
-		#[Schema(description: 'The language constant key')]
-		string $key,
-		#[Schema(description: 'The override value')]
-		string $value
-	)
-	{
-		$this->autologMCPTool();
-
-		$postData = [
-			'key'      => $key,
-			'override' => $value,
-		];
-
-		/** @var HttpDecorator $http */
-		$http = Factory::getContainer()->get('http');
-		$uri  = $http->getUri('v1/languages/overrides/site/' . $language);
-
-		$response = $http->post($uri->toString(), json_encode($postData), ['Content-Type' => 'application/json']);
-
-		$this->handlePossibleJoomlaAPIError($response);
-
-		return $this->getDataFromResponse($response, 'overrides');
-	}
-
-	#[McpTool(
-		name: 'languages_overrides_site_update',
-		description: 'Update an existing site language override',
-		annotations: new ToolAnnotations(idempotentHint: true)
-	)]
-	public function updateSiteOverride(
-		#[Schema(description: 'The language code, e.g. "en-GB"')]
-		string $language,
-		#[Schema(description: 'The language constant key')]
-		string $key,
-		#[Schema(description: 'The new override value')]
-		string $value
-	)
-	{
-		$this->autologMCPTool();
-
-		$postData = ['override' => $value];
-		$writableFields = array_keys($postData);
-
-		/** @var HttpDecorator $http */
-		$http = Factory::getContainer()->get('http');
-		$uri  = $http->getUri('v1/languages/overrides/site/' . $language . '/' . $key);
-
-		$postData = $this->prepareReadMergeUpdatePayload($http, (string) $uri, 'overrides', $postData, $writableFields);
-
-		$response = $http->patch($uri->toString(), json_encode($postData), ['Content-Type' => 'application/json']);
-
-		$this->handlePossibleJoomlaAPIError($response);
-
-		return $this->getDataFromResponse($response, 'overrides');
-	}
-
-	#[McpTool(
-		name: 'languages_overrides_site_delete',
-		description: 'Delete a site language override',
-		annotations: new ToolAnnotations(destructiveHint: true)
-	)]
-	public function deleteSiteOverride(
-		#[Schema(description: 'The language code, e.g. "en-GB"')]
-		string $language,
-		#[Schema(description: 'The language constant key')]
-		string $key
-	): bool
-	{
-		$this->autologMCPTool();
-
-		/** @var HttpDecorator $http */
-		$http     = Factory::getContainer()->get('http');
-		$uri      = $http->getUri('v1/languages/overrides/site/' . $language . '/' . $key);
-		$response = $http->delete($uri->toString());
-
-		$this->handlePossibleJoomlaAPIError($response);
-
-		return $response->getStatusCode() === 204;
+		return (object) ['data' => $this->findOverride($overrides, $language, $key)];
 	}
 
 	// =========================================================================
@@ -238,19 +157,14 @@ class Overrides
 	{
 		$this->autologMCPTool();
 
-		/** @var HttpDecorator $http */
-		$http     = Factory::getContainer()->get('http');
-		$uri      = $http->getUri('v1/languages/overrides/administrator/' . $language . '/' . $key);
-		$response = $http->get($uri->toString());
+		$overrides = $this->listAdminOverrides($language, pageLimit: self::ALL)->data;
 
-		$this->handlePossibleJoomlaAPIError($response);
-
-		return $this->getDataFromResponse($response, 'overrides');
+		return (object) ['data' => $this->findOverride($overrides, $language, $key)];
 	}
 
 	#[McpTool(
 		name: 'languages_overrides_admin_create',
-		description: 'Create a new administrator language override'
+		description: 'Create a new administrator language override. Joomla\'s API cannot delete it again; it can only be changed.'
 	)]
 	public function createAdminOverride(
 		#[Schema(description: 'The language code, e.g. "en-GB"')]
@@ -263,20 +177,7 @@ class Overrides
 	{
 		$this->autologMCPTool();
 
-		$postData = [
-			'key'      => $key,
-			'override' => $value,
-		];
-
-		/** @var HttpDecorator $http */
-		$http = Factory::getContainer()->get('http');
-		$uri  = $http->getUri('v1/languages/overrides/administrator/' . $language);
-
-		$response = $http->post($uri->toString(), json_encode($postData), ['Content-Type' => 'application/json']);
-
-		$this->handlePossibleJoomlaAPIError($response);
-
-		return $this->getDataFromResponse($response, 'overrides');
+		return $this->saveAdminOverride($language, ['key' => $key, 'override' => $value]);
 	}
 
 	#[McpTool(
@@ -295,44 +196,64 @@ class Overrides
 	{
 		$this->autologMCPTool();
 
-		$postData = ['override' => $value];
-		$writableFields = array_keys($postData);
+		$this->findOverride($this->listAdminOverrides($language, pageLimit: self::ALL)->data, $language, $key);
+
+		// Joomla answers every PATCH with an error. It changes the override whose key is the "id" in a POST.
+		return $this->saveAdminOverride($language, ['id' => $key, 'key' => $key, 'override' => $value]);
+	}
+
+	/**
+	 * Finds an override in a list of them.
+	 *
+	 * We cannot ask Joomla for a single one: it takes the first number in the key, if there is one, for the whole key, and
+	 * it returns an empty override instead of an error when it does not find it.
+	 *
+	 * @param   object[]  $overrides
+	 *
+	 * @throws  \RuntimeException  When it is not there
+	 */
+	private function findOverride(array $overrides, string $language, string $key): object
+	{
+		foreach ($overrides as $override)
+		{
+			if ($override->id === $key)
+			{
+				return $override;
+			}
+		}
+
+		throw new \RuntimeException(sprintf('There is no override of %s in %s.', $key, $language));
+	}
+
+	/**
+	 * Saves an administrator override. Every change goes through here.
+	 *
+	 * Joomla 6 caches the overrides it reads under the time of the file, in whole seconds, and saves what it has in the
+	 * cache plus the change. A second change in the same second makes it lose the first one, so we wait that second out.
+	 */
+	private function saveAdminOverride(string $language, array $postData): object
+	{
+		if (self::$lastChange !== null)
+		{
+			usleep(max(0, intdiv(self::$lastChange + 1_000_000_000 - hrtime(true), 1000) + 1));
+		}
 
 		/** @var HttpDecorator $http */
 		$http = Factory::getContainer()->get('http');
-		$uri  = $http->getUri('v1/languages/overrides/administrator/' . $language . '/' . $key);
+		$uri  = $http->getUri('v1/languages/overrides/administrator/' . $language);
 
-		$postData = $this->prepareReadMergeUpdatePayload($http, (string) $uri, 'overrides', $postData, $writableFields);
-
-		$response = $http->patch($uri->toString(), json_encode($postData), ['Content-Type' => 'application/json']);
+		try
+		{
+			$response = $http->post($uri->toString(), json_encode($postData), ['Content-Type' => 'application/json']);
+		}
+		finally
+		{
+			self::$lastChange = hrtime(true);
+		}
 
 		$this->handlePossibleJoomlaAPIError($response);
 
 		return $this->getDataFromResponse($response, 'overrides');
-	}
-
-	#[McpTool(
-		name: 'languages_overrides_admin_delete',
-		description: 'Delete an administrator language override',
-		annotations: new ToolAnnotations(destructiveHint: true)
-	)]
-	public function deleteAdminOverride(
-		#[Schema(description: 'The language code, e.g. "en-GB"')]
-		string $language,
-		#[Schema(description: 'The language constant key')]
-		string $key
-	): bool
-	{
-		$this->autologMCPTool();
-
-		/** @var HttpDecorator $http */
-		$http     = Factory::getContainer()->get('http');
-		$uri      = $http->getUri('v1/languages/overrides/administrator/' . $language . '/' . $key);
-		$response = $http->delete($uri->toString());
-
-		$this->handlePossibleJoomlaAPIError($response);
-
-		return $response->getStatusCode() === 204;
 	}
 
 	// =========================================================================

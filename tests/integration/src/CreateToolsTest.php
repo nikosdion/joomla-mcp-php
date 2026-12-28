@@ -25,7 +25,6 @@ final class CreateToolsTest extends IntegrationTestCase
 		'fields_create',
 		'fields_groups_create',
 		'languages_overrides_admin_create',
-		'languages_overrides_site_create',
 		'messages_create',
 		'modules_admin_create',
 		'modules_site_create',

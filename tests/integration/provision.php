@@ -253,6 +253,15 @@ $parent                          = $createMenuItem('Provisioned parent', 'admin-
 $records['adminMenuItem.zebra']  = $createMenuItem('Provisioned zebra', 'admin-zebra', 0, 'en-GB', $parent);
 $records['adminMenuItem.walrus'] = $createMenuItem('Provisioned walrus', 'admin-walrus', 1, '*', 1);
 
+// ---- A site language override. Joomla's API cannot make one.
+$records['siteOverride.zebra'] = 'COM_TEST_ZEBRA_SITE';
+$overrides                     = JPATH_ROOT . '/language/overrides/en-GB.override.ini';
+
+if (file_put_contents($overrides, "COM_TEST_ZEBRA_SITE=\"Zebra on the site\"\n") === false)
+{
+	throw new RuntimeException('Could not create the site language override.');
+}
+
 // ---- A Super User who does not accept private messages.
 $locked  = new User();
 $details = [

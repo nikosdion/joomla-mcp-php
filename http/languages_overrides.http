@@ -1,4 +1,5 @@
 ### List site language overrides
+# Joomla saves a new or changed site override as an administrator override, and cannot delete one.
 GET {{baseUrl}}/api/index.php/v1/languages/overrides/site/en-GB
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
@@ -8,33 +9,8 @@ GET {{baseUrl}}/api/index.php/v1/languages/overrides/site/en-GB/COM_CONTENT_SAVE
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 
-### Create site language override
-POST {{baseUrl}}/api/index.php/v1/languages/overrides/site/en-GB
-Authorization: Bearer {{token}}
-Accept: application/vnd.api+json
-Content-Type: application/json
-
-{
-	"key": "COM_CONTENT_SAVE_SUCCESS",
-	"override": "Article saved successfully!"
-}
-
-### Update site language override
-PATCH {{baseUrl}}/api/index.php/v1/languages/overrides/site/en-GB/COM_CONTENT_SAVE_SUCCESS
-Authorization: Bearer {{token}}
-Accept: application/vnd.api+json
-Content-Type: application/json
-
-{
-	"override": "Article has been saved."
-}
-
-### Delete site language override
-DELETE {{baseUrl}}/api/index.php/v1/languages/overrides/site/en-GB/COM_CONTENT_SAVE_SUCCESS
-Authorization: Bearer {{token}}
-Accept: application/vnd.api+json
-
 ### List administrator language overrides
+# Joomla cannot delete one: every DELETE fails.
 GET {{baseUrl}}/api/index.php/v1/languages/overrides/administrator/en-GB
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
@@ -56,19 +32,17 @@ Content-Type: application/json
 }
 
 ### Update administrator language override
-PATCH {{baseUrl}}/api/index.php/v1/languages/overrides/administrator/en-GB/COM_CONTENT_SAVE_SUCCESS
+# A PATCH always fails. "id" is the key of the override to change.
+POST {{baseUrl}}/api/index.php/v1/languages/overrides/administrator/en-GB
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 Content-Type: application/json
 
 {
+	"id": "COM_CONTENT_SAVE_SUCCESS",
+	"key": "COM_CONTENT_SAVE_SUCCESS",
 	"override": "Article has been saved."
 }
-
-### Delete administrator language override
-DELETE {{baseUrl}}/api/index.php/v1/languages/overrides/administrator/en-GB/COM_CONTENT_SAVE_SUCCESS
-Authorization: Bearer {{token}}
-Accept: application/vnd.api+json
 
 ### Search language strings for creating overrides
 # searchtype is "constant" or "value"

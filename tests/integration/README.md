@@ -43,6 +43,7 @@ The matrix is the shared one, `docker/e2e/matrix` in `buildfiles`: the oldest Jo
 | `CreateToolsTest` | Every create tool of core Joomla, with only its required arguments |
 | `ExtensionSettingsTest` | Modules, template styles, custom fields, field groups and plugins: creating, changing and deleting them, and their options |
 | `MessagesTest` | Sending private messages, and what Joomla refuses |
+| `LanguageOverridesTest` | Changing the administrator's language overrides, reading the site's |
 | `TicketsTest` | Akeeba Ticket System: searching, filtering and sorting |
 
 Joomla silently ignores a filter it does not know, and returns everything. A test which only checks that a filter was sent therefore proves nothing. Each filter is tried on two records: "zebra", which must be found, and "walrus", which must not.

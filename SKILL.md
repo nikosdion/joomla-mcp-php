@@ -4,7 +4,7 @@ This file documents the MCP4Joomla MCP server for use by agentic AI systems.
 
 ## What is MCP4Joomla?
 
-MCP4Joomla is a Model Context Protocol (MCP) server that provides comprehensive programmatic access to Joomla 5+ installations via the Joomla Web Services API. It exposes 249 tools across 22 categories for managing all aspects of a Joomla site, from content creation to extension management.
+MCP4Joomla is a Model Context Protocol (MCP) server that provides comprehensive programmatic access to Joomla 5+ installations via the Joomla Web Services API. It exposes 213 tools across 21 categories for managing all aspects of a Joomla site, from content creation to extension management.
 
 ## When to Use This MCP Server
 

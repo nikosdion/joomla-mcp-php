@@ -217,14 +217,10 @@ Depends on the **Web Services - Languages** plugin.
 * `languages_overrides.http` Working with language overrides. Implemented by `Server\Languages\Overrides`:
   * `languages_overrides_site_list` List site language overrides for a given language.
   * `languages_overrides_site_read` Retrieve a specific site language override.
-  * `languages_overrides_site_create` Create a new site language override.
-  * `languages_overrides_site_update` Update an existing site language override.
-  * `languages_overrides_site_delete` Delete a site language override.
   * `languages_overrides_admin_list` List administrator language overrides for a given language.
   * `languages_overrides_admin_read` Retrieve a specific administrator language override.
   * `languages_overrides_admin_create` Create a new administrator language override.
   * `languages_overrides_admin_update` Update an existing administrator language override.
-  * `languages_overrides_admin_delete` Delete an administrator language override.
   * `languages_overrides_search` Search language strings for creating overrides.
   * `languages_overrides_cache_refresh` Refresh the language override search cache.
 * `languages_packages.http` Working with language packages. Implemented by `Server\Languages\Packages`:

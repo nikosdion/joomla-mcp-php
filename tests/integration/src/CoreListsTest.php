@@ -74,8 +74,8 @@ final class CoreListsTest extends IntegrationTestCase
 		'fields_list'                    => 'field.zebra',
 		'installer_extensions_list'      => 'extension.disabled',
 		'languages_content_list'         => 'contentLanguage.zebra',
-		// Not the site's: Joomla stores a new site override as an administrator override.
 		'languages_overrides_admin_list' => 'adminOverride.zebra',
+		'languages_overrides_site_list'  => 'siteOverride.zebra',
 		'menus_adminitems_list'          => 'adminMenuItem.zebra',
 		'menus_siteitems_list'           => 'siteMenuItem.zebra',
 		'menus_sitemenus_list'           => 'siteMenu.zebra',
