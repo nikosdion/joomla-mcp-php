@@ -11,6 +11,7 @@ namespace Dionysopoulos\Mcp4Joomla\Server\Users;
 
 use Dionysopoulos\Mcp4Joomla\Container\Factory;
 use Dionysopoulos\Mcp4Joomla\Utility\AutoLoggingTrait;
+use Dionysopoulos\Mcp4Joomla\Utility\ComponentOptionTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\GetDataFromResponseTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\HandleJoomlaAPIErrorTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\HttpDecorator;
@@ -29,6 +30,7 @@ class Users
 	use GetDataFromResponseTrait;
 	use VarToLogTrait;
 	use AutoLoggingTrait;
+	use ComponentOptionTrait;
 	use ReadMergeUpdateTrait;
 
 	#[McpTool(
@@ -129,7 +131,7 @@ class Users
 		?bool $sendEmail = null,
 		#[Schema(description: 'Require the user to reset their password on next login')]
 		?bool $requireReset = null,
-		#[Schema(description: 'An array of user group IDs to assign the user to. The default is [2], the Registered group.', items: ['type' => 'integer'], minItems: 1)]
+		#[Schema(description: 'An array of user group IDs to assign the user to. The default is the New User Registration Group in the options of Joomla\'s users, or [2], the Registered group, if we may not read these options.', items: ['type' => 'integer'], minItems: 1)]
 		?array $groups = null
 	)
 	{
@@ -143,7 +145,7 @@ class Users
 			'block'        => $block,
 			'sendEmail'    => $sendEmail,
 			'requireReset' => $requireReset,
-			'groups'       => $groups ?? [2], // Joomla does not store a user without a group
+			'groups'       => $groups,
 		];
 
 		$postData = array_filter($postData, fn($v) => $v !== null);
@@ -151,6 +153,9 @@ class Users
 		/** @var HttpDecorator $http */
 		$http = Factory::getContainer()->get('http');
 		$uri  = $http->getUri('v1/users');
+
+		// Joomla does not store a user without a group.
+		$postData['groups'] ??= [(int) $this->getComponentOption($http, 'com_users', 'new_usertype') ?: 2];
 
 		$response = $http->post($uri->toString(), json_encode($postData), ['Content-Type' => 'application/json']);
 
