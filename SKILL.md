@@ -19,7 +19,6 @@ Use MCP4Joomla when you need to:
 - Monitor and apply Joomla core updates
 - Configure language settings and translations
 - Manage tags, custom fields, banners, newsfeeds, and redirects
-- Integrate with Panopticon for site monitoring and backups
 - Manage Akeeba Ticket System (ATS) support tickets, replies, and attachments
 
 **When NOT to use this**: For content research, web scraping, or accessing public Joomla content (use standard HTTP requests instead). This server requires authenticated API access to a Joomla backend.
@@ -106,7 +105,6 @@ MCP4Joomla auto-discovers tools from PHP classes with `#[McpTool]` attributes. T
 
 ### Advanced Features
 - `config_*` — Site configuration
-- `panopticon_*` — Integration with Panopticon monitoring (backups, updates, overrides)
 - `content_history_*` — Content versioning and history
 - `redirects_*` — URL redirect management
 - `languages_*` — Language packages and overrides

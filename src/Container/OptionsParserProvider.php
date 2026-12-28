@@ -27,7 +27,6 @@ class OptionsParserProvider implements ServiceProviderInterface
 				->addCommand(['list-tools'], 'List all available tool categories and tools.')
 				->addFlag(['debug', 'd'], 'Enable debug mode.')
 				->addParam(['log', 'l'], 'OUTFILE', 'Log file path.')
-				->addFlag(['no-panopticon'], 'Exclude all Panopticon tools.')
 				->addFlag(['no-ats'], 'Exclude all ATS (Akeeba Ticket System) tools.')
 				->addFlag(['no-schema'], 'Strip Schema descriptions/constraints from tool input schemas.')
 				->addParam(['categories', 'c'], 'STRING', 'Comma-separated category names to include.')
@@ -36,7 +35,7 @@ class OptionsParserProvider implements ServiceProviderInterface
 				->addMultiParam(['forbidden'], 'SECRET', 'Block any write-tool call whose parameters contain SECRET. Repeat for multiple secrets (e.g. --forbidden=ghp_abc --forbidden=s3cr3t).');
 
 			$optParser
-				->addUsage('server', ['debug', 'log', 'no-panopticon', 'no-ats', 'no-schema', 'categories', 'tools', 'non-destructive', 'forbidden'])
+				->addUsage('server', ['debug', 'log', 'no-ats', 'no-schema', 'categories', 'tools', 'non-destructive', 'forbidden'])
 				->addUsage('list-tools', []);
 
 			return $optParser;

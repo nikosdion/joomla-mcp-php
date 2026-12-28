@@ -353,7 +353,7 @@ try
 		$log->info("Secret leak prevention: {$forbiddenCount} additional forbidden secret(s) configured via --forbidden.");
 	}
 
-	// Determine scan directories based on --categories and --no-panopticon flags.
+	// Determine scan directories based on --categories and --no-ats flags.
 	$scanDirs    = ['src/Server'];
 	$serverDir   = __DIR__ . '/src/Server';
 	$allCatDirs  = array_filter(
@@ -362,7 +362,6 @@ try
 	);
 
 	$categoriesParam = $input->categories;
-	$noPanopticon    = $input->noPanopticon;
 	$noAts           = $input->noAts;
 
 	if ($categoriesParam !== null)
@@ -396,31 +395,6 @@ try
 		{
 			fwrite(STDERR, "[ERROR] No valid categories found. Use 'list-tools' to see available categories.\n");
 			exit(1);
-		}
-	}
-
-	if ($noPanopticon)
-	{
-		if ($scanDirs === ['src/Server'])
-		{
-			// Expand to all individual dirs minus Panopticon.
-			$scanDirs = [];
-
-			foreach ($allCatDirs as $dir)
-			{
-				if (strtolower($dir) !== 'panopticon')
-				{
-					$scanDirs[] = "src/Server/$dir";
-				}
-			}
-		}
-		else
-		{
-			// Remove Panopticon from the list (case-insensitive).
-			$scanDirs = array_values(array_filter(
-				$scanDirs,
-				fn($d) => strtolower(basename($d)) !== 'panopticon'
-			));
 		}
 	}
 
@@ -472,7 +446,6 @@ Tool categories and when to search for them:
 - Messages: private messages (messages_*). Use for sending and managing private messages between Joomla users.
 - Modules: site and administrator modules (modules_site_*, modules_admin_*). Use for managing sidebar widgets, footers, and other module positions.
 - Newsfeeds: newsfeeds and newsfeed categories (newsfeeds_*, newsfeeds_categories_*). Use for managing RSS/Atom feed aggregation.
-- Panopticon: Panopticon Connector tools for remote site management (panopticon_*). Use for extension updates, backups, security scans, and update site management via Akeeba Panopticon.
 - Tickets: Akeeba Ticket System support tickets, posts, attachments, and manager notes (tickets_*). Use for managing ATS support tickets, reading ticket conversations, and inspecting attachments. Attachment and manager-note tools require ATS Pro.
 - Plugins: Joomla plugins (plugins_*). Use for listing, reading, or updating plugin settings and state.
 - Privacy: privacy requests and consents (privacy_requests_*, privacy_consents_*). Use for GDPR privacy management.

@@ -158,4 +158,17 @@ class CliParserTest extends TestCase
 		$this->assertSame('/tmp/out.log', $input->log);
 		$this->assertTrue($input->verbose);
 	}
+
+	/**
+	 * Client configurations still pass options we have since removed, such as --no-panopticon.
+	 */
+	public function testUnknownOptionsAreIgnored(): void
+	{
+		$input = $this->parse($this->makeParser(), ['server', '--no-panopticon', '--removed=value', '--log=/tmp/x.log', '-v']);
+
+		$this->assertNull($input->noPanopticon);
+		$this->assertNull($input->removed);
+		$this->assertSame('/tmp/x.log', $input->log);
+		$this->assertTrue($input->verbose);
+	}
 }

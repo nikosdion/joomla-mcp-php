@@ -13,7 +13,7 @@ namespace Dionysopoulos\Mcp4Joomla\Cli;
  * Holds parsed CLI input values, with camelCase property access.
  *
  * Properties are accessed by the camelCase version of the option's long name,
- * e.g. --no-panopticon becomes $input->noPanopticon.
+ * e.g. --no-ats becomes $input->noAts.
  */
 class CliInput
 {
