@@ -253,6 +253,25 @@ $parent                          = $createMenuItem('Provisioned parent', 'admin-
 $records['adminMenuItem.zebra']  = $createMenuItem('Provisioned zebra', 'admin-zebra', 0, 'en-GB', $parent);
 $records['adminMenuItem.walrus'] = $createMenuItem('Provisioned walrus', 'admin-walrus', 1, '*', 1);
 
+// ---- A Super User who does not accept private messages.
+$locked  = new User();
+$details = [
+	'name'     => 'Locked Inbox',
+	'username' => 'locked',
+	'email'    => 'locked@example.test',
+	'password' => 'End2End-Test-Passw0rd',
+	'groups'   => [8],
+];
+$locked->bind($details);
+
+if (!$locked->save())
+{
+	throw new RuntimeException('Could not create the user with the locked inbox: ' . $locked->getError());
+}
+
+$row = (object) ['user_id' => (int) $locked->id, 'cfg_name' => 'lock', 'cfg_value' => '1'];
+$db->insertObject('#__messages_cfg', $row);
+
 // ---- Tickets: categories, priorities, and the permission for registered users to file private tickets.
 $ats = !ComponentHelper::isInstalled('com_ats') ? null : [
 	'billing'   => $createCategory('com_ats', 'Billing'),
@@ -289,6 +308,7 @@ echo json_encode([
 	'joomla'        => JVERSION,
 	'adminId'       => $adminId,
 	'customerId'    => $customerId,
+	'lockedId'      => (int) $locked->id,
 	'records'       => $records,
 	'atsCategories' => $ats,
 ], JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);

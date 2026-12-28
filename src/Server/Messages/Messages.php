@@ -92,7 +92,7 @@ class Messages
 
 	#[McpTool(
 		name: 'messages_create',
-		description: 'Create a new private message'
+		description: 'Send a private message to a user who can use the private messages of the Joomla administrator. Returns true when it is sent. Joomla does not tell the ID of the new message.'
 	)]
 	public function createMessage(
 		#[Schema(description: 'The ID of the Joomla user to send the message to', minimum: 1)]
@@ -101,7 +101,7 @@ class Messages
 		string $subject,
 		#[Schema(description: 'Message body text', minLength: 1)]
 		string $message
-	)
+	): bool
 	{
 		$this->autologMCPTool();
 
@@ -119,9 +119,19 @@ class Messages
 
 		$response = $http->post($uri->toString(), json_encode($postData), ['Content-Type' => 'application/json']);
 
+		// Joomla loses the ID of the message it has just saved, looks for message 0, and answers 404. A message which it
+		// does not save gets another status. The one other reason for a 404 is that the site has no messages API, and then
+		// we cannot list the messages either.
+		if ($response->getStatusCode() === 404)
+		{
+			$this->listMessages(pageLimit: 1);
+
+			return true;
+		}
+
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'messages');
+		return true;
 	}
 
 	#[McpTool(
