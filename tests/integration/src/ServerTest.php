@@ -64,6 +64,31 @@ final class ServerTest extends IntegrationTestCase
 		$this->assertSame([], preg_grep('/_(create|update|trash|delete)$/', $tools));
 	}
 
+	public function testDevNullTurnsOffLogging(): void
+	{
+		// The last --log is the one which counts.
+		$server = self::startServer(['--log=/dev/null', '--debug']);
+		$reply  = $server->callTool('tags_list');
+		$server->close();
+
+		$this->assertFalse($reply->isError ?? false, $reply->content[0]->text ?? '');
+		// A log file which rotates has the date in its name.
+		$this->assertSame([], glob('/dev/null?*'));
+	}
+
+	public function testWorksWithoutALogFolder(): void
+	{
+		// The server cannot make its default log folder: this repository is read-only here.
+		$this->assertDirectoryDoesNotExist(dirname(__DIR__, 3) . '/log');
+
+		$server = new McpClient(self::$site->url, self::$site->token, log: false);
+		$reply  = $server->callTool('tags_list');
+		$server->close();
+
+		$this->assertFalse($reply->isError ?? false, $reply->content[0]->text ?? '');
+		$this->assertSame([], glob('/dev/null?*'));
+	}
+
 	public function testInvalidArgumentIsRefused(): void
 	{
 		$this->expectException(McpError::class);

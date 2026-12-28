@@ -11,13 +11,13 @@ namespace Dionysopoulos\Mcp4Joomla\Container;
 
 use Dionysopoulos\Mcp4Joomla\Cli\CliInput;
 use Monolog\Formatter\LineFormatter;
+use Monolog\Handler\NullHandler;
 use Monolog\Handler\RotatingFileHandler;
 use Monolog\Level;
 use Monolog\Logger;
 use Monolog\LogRecord;
 use Pimple\Container;
 use Pimple\ServiceProviderInterface;
-use Psr\Log\NullLogger;
 
 class LogProvider implements ServiceProviderInterface
 {
@@ -36,18 +36,27 @@ class LogProvider implements ServiceProviderInterface
 				$defaultLogDirectory = __DIR__ . '/../../log';
 			}
 
-			if ($input->log === null && !is_dir($defaultLogDirectory))
+			$logFile = $input->log;
+
+			if (empty($logFile))
 			{
-				mkdir($defaultLogDirectory, 0755, true);
-				$defaultLogDirectory = realpath($defaultLogDirectory);
+				if (!is_dir($defaultLogDirectory))
+				{
+					@mkdir($defaultLogDirectory, 0755, true);
+				}
+
+				$logFile = is_dir($defaultLogDirectory) ? realpath($defaultLogDirectory) . '/debug.log' : '/dev/null';
 			}
 
-			$defaultLogFile = $input->log === null && !is_dir($defaultLogDirectory)
-				? '/dev/null'
-				: realpath($defaultLogDirectory) . '/debug.log';
+			// Nothing is logged if you ask for /dev/null, or if there is no folder to log into. We must not use a rotating
+			// file for it: that would be /dev/null-<date>.
+			if ($logFile === '/dev/null')
+			{
+				return new Logger('joomla-mcp-php-debug', [new NullHandler()]);
+			}
 
 			$rotatingFileHandler = new RotatingFileHandler(
-				filename: $input->log ?: $defaultLogFile,
+				filename: $logFile,
 				maxFiles: 2,
 				level: $input->debug ? Level::Debug : Level::Info
 			);
@@ -62,15 +71,7 @@ class LogProvider implements ServiceProviderInterface
 				ignoreEmptyContextAndExtra: true
 			));
 
-			$handlers            = [$rotatingFileHandler];
-
-			// If you ask to log into /dev/null, we disable logging by putting a blackhole logger in front of everything.
-			if ($input->log === '/dev/null' || (empty($input->log) && $defaultLogFile === '/dev/null'))
-			{
-				array_unshift($handlers, new NullLogger());
-			}
-
-			return new Logger('joomla-mcp-php-debug', $handlers);
+			return new Logger('joomla-mcp-php-debug', [$rotatingFileHandler]);
 		};
 	}
 }

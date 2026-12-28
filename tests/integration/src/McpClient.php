@@ -39,14 +39,18 @@ final class McpClient
 	 * @param   string    $url        The site's address
 	 * @param   string    $token      The API token. It never appears in an exception of this class.
 	 * @param   string[]  $arguments  More command line options for the server
+	 * @param   bool      $log        Give the server a log file? Without one it uses its default log folder.
 	 */
-	public function __construct(string $url, private readonly string $token, array $arguments = [])
+	public function __construct(string $url, private readonly string $token, array $arguments = [], bool $log = true)
 	{
 		$this->stderrFile = tempnam(sys_get_temp_dir(), 'mcp-stderr-');
 		$this->logFile    = tempnam(sys_get_temp_dir(), 'mcp-log-');
 
 		$process = proc_open(
-			[PHP_BINARY, dirname(__DIR__, 3) . '/mcp4joomla.php', 'server', '--log=' . $this->logFile, ...$arguments],
+			[
+				PHP_BINARY, dirname(__DIR__, 3) . '/mcp4joomla.php', 'server',
+				...($log ? ['--log=' . $this->logFile] : []), ...$arguments,
+			],
 			[0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['file', $this->stderrFile, 'a']],
 			$this->pipes,
 			null,
