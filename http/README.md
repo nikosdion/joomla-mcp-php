@@ -24,7 +24,7 @@ The numbers in the requests are examples. Replace them with the IDs of items on 
 
 ## Joomla versions
 
-The requests work on Joomla 5.0 and later, unless a comment in the file names a newer version. We ran them on Joomla 5.4.12 and 6.2.2. We did not run the ones which install a language, and prepare or finalize a Joomla update; we compared these with the source code of Joomla. We also used the source code to find which version introduced what.
+The requests work on Joomla 5.0 and later, unless a comment in the file names a newer version. We ran them on Joomla 5.4.12 and 6.2.2. The ones which update Joomla we ran on 5.4.11 and 6.2.1. We did not run the one which installs a language; we compared it with the source code of Joomla. We also used the source code to find which version introduced what.
 
 Older versions ignore a filter they do not know, and return everything.
 
@@ -282,7 +282,6 @@ Depends on the **Web Services - Messages** plugin.
   * `messages_list` List existing private messages.
   * `messages_read` Retrieve the information of the specified private message.
   * `messages_create` Create a new private message.
-  * `messages_update` Update an existing private message.
   * `messages_delete` Permanently deletes a private message.
 
 ## Newsfeeds
@@ -370,7 +369,4 @@ Depends on the **Web Services - Joomlaupdate** plugin.
 * `joomlaupdate.http` Working with Joomla core updates. Implemented by `Server\JoomlaUpdate\JoomlaUpdate`:
   * `joomlaupdate_healthcheck` Check if the Joomla update system is healthy.
   * `joomlaupdate_getupdate` Get available Joomla update information.
-  * `joomlaupdate_prepare` Prepare the Joomla update for installation.
-  * `joomlaupdate_finalize` Finalize the Joomla update installation.
-  * `joomlaupdate_notify_success` Send notification that the Joomla update was successful.
-  * `joomlaupdate_notify_failed` Send notification that the Joomla update failed.
+  * `joomlaupdate_install` Update Joomla. It does everything after getting the available update, and extracts the files.

@@ -4,7 +4,7 @@ This file documents the MCP4Joomla MCP server for use by agentic AI systems.
 
 ## What is MCP4Joomla?
 
-MCP4Joomla is a Model Context Protocol (MCP) server that provides comprehensive programmatic access to Joomla 5+ installations via the Joomla Web Services API. It exposes 213 tools across 21 categories for managing all aspects of a Joomla site, from content creation to extension management.
+MCP4Joomla is a Model Context Protocol (MCP) server that provides comprehensive programmatic access to Joomla 5+ installations via the Joomla Web Services API. It exposes 208 tools across 21 categories for managing all aspects of a Joomla site, from content creation to extension management.
 
 ## When to Use This MCP Server
 
@@ -93,8 +93,8 @@ MCP4Joomla auto-discovers tools from PHP classes with `#[McpTool]` attributes. T
 
 ### Extensions
 - `installer_extensions_*` — Install, update, uninstall extensions
-- `plugins_*` — List and read plugins; change their state, order and access level (not their options: the Joomla API does not support that)
-- `joomla_update_*` — Joomla core updates
+- `plugins_*` — List and read plugins; change their state, order and access level. The Joomla API cannot change their options, nor anything of a plugin which has required options
+- `joomlaupdate_*` — Check for and install Joomla core updates (Joomla 5.4 or later, with Automated Updates on)
 
 ### Media & Assets
 - `media_*` — File and folder operations in media manager
@@ -106,7 +106,7 @@ MCP4Joomla auto-discovers tools from PHP classes with `#[McpTool]` attributes. T
 ### Advanced Features
 - `config_*` — Site configuration
 - `content_history_*` — Content versioning and history
-- `redirects_*` — URL redirect management
+- `redirects_*` — URL redirect management. A status code other than 301 needs Advanced Mode in the options of Joomla's Redirects component
 - `languages_*` — Language packages and overrides
 
 ### Support (Akeeba Ticket System)
@@ -123,7 +123,7 @@ MCP4Joomla auto-discovers tools from PHP classes with `#[McpTool]` attributes. T
 - `contact_*` — Contact management
 - `banners_*` — Banner advertising
 - `newsfeeds_*` — RSS/Atom newsfeeds
-- `messages_*` — Private messages
+- `messages_*` — Read, send and permanently delete private messages (the Joomla API cannot trash or change them)
 
 ## Usage Patterns
 

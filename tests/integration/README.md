@@ -42,9 +42,18 @@ The matrix is the shared one, `docker/e2e/matrix` in `buildfiles`: the oldest Jo
 | `CoreListsTest` | Every list tool of core Joomla, and every filter each of them offers |
 | `CreateToolsTest` | Every create tool of core Joomla, with only its required arguments |
 | `ExtensionSettingsTest` | Modules, template styles, custom fields, field groups and plugins: creating, changing and deleting them, and their options |
-| `MessagesTest` | Sending private messages, and what Joomla refuses |
+| `MenusTest` | Options of menu items, and aliases |
+| `MediaTest` | Media files outside the default folder |
+| `ContentHistoryTest` | Keeping and deleting versions of an article |
+| `RedirectsTest` | The status codes of redirects |
+| `UsersTest` | The default user group of new users |
+| `LanguagesTest` | Changing content languages, and the pages of the list of language packages |
+| `JoomlaUpdateTest` | Updating Joomla |
+| `MessagesTest` | Sending and deleting private messages, and what Joomla refuses |
 | `LanguageOverridesTest` | Changing the administrator's language overrides, reading the site's |
 | `TicketsTest` | Akeeba Ticket System: searching, filtering and sorting |
+
+The test which installs a Joomla update is skipped on the newest version, as there is nothing to install. To run it, start from the version before that, e.g. `E2E_MATRIX=0 tests/integration/docker/run.sh --joomla=6.2.1 --filter JoomlaUpdateTest`. Do this whenever you change `JoomlaUpdate.php`.
 
 Joomla silently ignores a filter it does not know, and returns everything. A test which only checks that a filter was sent therefore proves nothing. Each filter is tried on two records: "zebra", which must be found, and "walrus", which must not.
 

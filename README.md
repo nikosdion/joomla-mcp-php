@@ -64,7 +64,7 @@ Where:
 You can add MCP4Joomla to [Claude Code](https://docs.anthropic.com/en/docs/claude-code) using the `claude mcp add` command.
 
 > [!IMPORTANT]
-> MCP4Joomla provides 213 tools across 21 categories. Claude Code cannot handle this many tools reliably — it will only see a subset of them. **You should always use `--categories` to limit the server to only the categories you need for your session.** Use `php mcp4joomla.php list-tools` to see available categories.
+> MCP4Joomla provides 208 tools across 21 categories. Claude Code cannot handle this many tools reliably — it will only see a subset of them. **You should always use `--categories` to limit the server to only the categories you need for your session.** Use `php mcp4joomla.php list-tools` to see available categories.
 
 For example, to work with content articles and contacts:
 
@@ -154,7 +154,7 @@ This command does not require the `JOOMLA_BASE_URL` or `BEARER_TOKEN` environmen
 > [!IMPORTANT]
 > If you are using LM Studio you **MUST** set the **Context Overflow** to a "Rolling Window" instead of "Truncate Middle". Failure to do so will result in the LLM going into an infinite loop calling the same MCP tool over and over.
 
-The MCP server provides 213 tools across 21 categories. The JSON schema for these tools is quite large. LLMs with small context windows may not be able to use all tools, or may fail as their context is overrun. You can reduce context usage in several ways:
+The MCP server provides 208 tools across 21 categories. The JSON schema for these tools is quite large. LLMs with small context windows may not be able to use all tools, or may fail as their context is overrun. You can reduce context usage in several ways:
 
 * **`--categories`** — Only expose the categories you need (e.g. `--categories=Content,Tags`).
 * **`--tools`** — Only expose specific tools by name (e.g. `--tools=content_articles_list,tags_list`).
@@ -359,7 +359,7 @@ By default, MCP4Joomla logs to the file `log/debug-DATE.log` file relative to it
 By default, MCP4Joomla logs only information messages (e.g. which tool was called) and errors. To log all parameters sent to it by the LLM, and the exact request data sent and response data received, you need to enable debug mode by adding the `--debug` argument when running the MCP server.
 
 > [!IMPORTANT]  
-> Issues cannot be responded to without a log file with the debug mode enabled. You must replace your Joomla! API token in the log file with a placeholder value before submitting an issue.
+> Issues cannot be responded to without a log file with the debug mode enabled. You must replace your Joomla! API token, and the update token if you used the `joomlaupdate` tools, in the log file with a placeholder value before submitting an issue.
 
 ## Security and safety
 
