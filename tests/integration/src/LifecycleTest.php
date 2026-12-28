@@ -17,10 +17,12 @@ final class LifecycleTest extends IntegrationTestCase
 	public function testArticle(): void
 	{
 		$title = 'Lifecycle Ελληνικά & "quotes" ' . self::$unique;
+		$tag   = (int) self::call('tags_create', ['title' => 'Tag of ' . $title, 'description' => ''])->data->id;
 		$id    = (int) self::call('content_articles_create', [
 			'title' => $title, 'catId' => 2, 'introText' => '<p>Intro</p>', 'fullText' => '<p>Full</p>', 'state' => 0,
+			'tags'  => [$tag],
 		])->data->id;
-		$this->afterwards('content_articles_delete', ['articleId' => $id]);
+		$this->afterwards('content_articles_delete', ['id' => $id]);
 		$this->afterwards('content_articles_update', ['articleId' => $id, 'state' => -2]);
 
 		$article = self::call('content_articles_read', ['id' => $id])->data;
@@ -28,15 +30,19 @@ final class LifecycleTest extends IntegrationTestCase
 		$this->assertSame($title, $article->attributes->title);
 		$this->assertSame(0, (int) $article->attributes->state);
 
-		self::call('content_articles_update', ['articleId' => $id, 'title' => $title . ' changed']);
-		$article = self::call('content_articles_read', ['id' => $id])->data;
-		$this->assertSame($title . ' changed', $article->attributes->title);
-		// The rest is as it was.
-		$this->assertStringContainsString('Intro', $article->attributes->text);
-		$this->assertStringContainsString('Full', $article->attributes->text);
+		foreach ([['title' => $title . ' changed'], ['title' => $title . ' again', 'catId' => 2]] as $change)
+		{
+			self::call('content_articles_update', ['articleId' => $id] + $change);
+			$article = self::call('content_articles_read', ['id' => $id])->data;
+			$this->assertSame($change['title'], $article->attributes->title);
+			// The rest is as it was.
+			$this->assertStringContainsString('Intro', $article->attributes->text);
+			$this->assertStringContainsString('Full', $article->attributes->text);
+			$this->assertSame([(string) $tag], array_map('strval', array_keys((array) $article->attributes->tags)));
+		}
 
 		self::call('content_articles_update', ['articleId' => $id, 'state' => -2]);
-		self::call('content_articles_delete', ['articleId' => $id]);
+		self::call('content_articles_delete', ['id' => $id]);
 		self::callExpectingError('content_articles_read', ['id' => $id]);
 	}
 

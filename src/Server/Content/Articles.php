@@ -469,7 +469,8 @@ class Articles
 			unset($incomingData['metadata']);
 		}
 
-		$postData = array_replace($postData, $incomingData);
+		// Joomla keeps the stored value of what we leave out, but takes a null for a new value.
+		$postData = array_filter(array_replace($postData, $incomingData), static fn($v) => $v !== null);
 
 		$response = $http->patch($uri->toString(), json_encode($postData), ['Content-Type' => 'application/json']);
 
@@ -527,7 +528,7 @@ class Articles
 			'featured'         => $attributes->featured ?? null,
 			'language'         => $attributes->language ?? null,
 			'note'             => $attributes->note ?? null,
-			'tags'             => $attributes->tags ?? null,
+			// Not the tags: Joomla returns their titles, but wants their IDs.
 			'featured_up'      => $attributes->featured_up ?? null,
 			'featured_down'    => $attributes->featured_down ?? null,
 			'introtext'        => $attributes->introtext ?? null,

@@ -401,6 +401,42 @@ class ArticlesTest extends TestCase
 		);
 	}
 
+	/**
+	 * Joomla does not return the category ID as an attribute, and returns the titles of the tags instead of their IDs.
+	 * Sending these back made every update fail, or remove the tags.
+	 */
+	public function testUpdateArticleLeavesOutWhatJoomlaDidNotReturn(): void
+	{
+		$this->mockHttp
+			->expects($this->once())
+			->method('get')
+			->willReturn(createJoomlaResponse(200, json_encode([
+				'data' => [
+					'type'       => 'articles',
+					'id'         => '42',
+					'attributes' => ['title' => 'Existing Title', 'text' => '<p>Text</p>', 'tags' => ['7' => 'A tag']],
+				],
+			])));
+
+		$this->mockHttp
+			->expects($this->once())
+			->method('patch')
+			->with(
+				$this->anything(),
+				$this->callback(function ($data) {
+					$decoded = json_decode($data, true);
+
+					return $decoded['title'] === 'Updated Title'
+						&& array_intersect_key($decoded, array_flip(['catid', 'tags', 'introtext', 'fulltext'])) === [];
+				}),
+				$this->anything(),
+				$this->anything()
+			)
+			->willReturn(createJoomlaResponse(200, json_encode(['data' => ['type' => 'articles', 'id' => '42']])));
+
+		$this->articles->updateArticle(articleId: 42, title: 'Updated Title');
+	}
+
 	public function testDeleteArticleReturnsTrue(): void
 	{
 		$trashBody = json_encode(['data' => ['type' => 'articles', 'id' => '42', 'attributes' => ['state' => -2]]]);
