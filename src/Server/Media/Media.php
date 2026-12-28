@@ -78,9 +78,9 @@ class Media
 		annotations: new ToolAnnotations(readOnlyHint: true)
 	)]
 	public function listFiles(
-		#[Schema(description: 'Subdirectory path to filter by')]
+		#[Schema(description: 'The folder to list, e.g. "/banners" together with an adapter, or "local-images:/banners". The default is the top folder of the adapter.')]
 		?string $path = null,
-		#[Schema(description: 'Media adapter to filter by')]
+		#[Schema(description: 'The media adapter to list, e.g. "local-images" or "local-files"; see media_adapters_list. The default is the one Joomla uses when it is not told, usually "local-files".')]
 		?string $adapter = null,
 		#[Schema(description: 'Maximum number of items to return per page', minimum: 1)]
 		?int $pageLimit = null,
@@ -94,14 +94,14 @@ class Media
 		$http = Factory::getContainer()->get('http');
 		$uri  = $http->getUri('v1/media/files');
 
+		if ($adapter !== null)
+		{
+			$path = $this->addAdapter($adapter, $path ?? '');
+		}
+
 		if ($path !== null)
 		{
 			$uri->setVar('path', $path);
-		}
-
-		if ($adapter !== null)
-		{
-			$uri->setVar('adapter', $adapter);
 		}
 
 		if ($pageLimit !== null)
@@ -127,7 +127,7 @@ class Media
 		annotations: new ToolAnnotations(readOnlyHint: true)
 	)]
 	public function readFile(
-		#[Schema(description: 'URL-encoded file path')]
+		#[Schema(description: 'Path of the file, with its adapter, e.g. "local-images:/banners/banner.jpg"')]
 		string $path
 	)
 	{
@@ -135,7 +135,7 @@ class Media
 
 		/** @var HttpDecorator $http */
 		$http     = Factory::getContainer()->get('http');
-		$uri      = $http->getUri('v1/media/files/' . $path);
+		$uri      = $http->getUri('v1/media/files/' . $this->encodePath($path));
 		$response = $http->get($uri->toString());
 
 		$this->handlePossibleJoomlaAPIError($response);
@@ -148,7 +148,7 @@ class Media
 		description: 'Create a new media file'
 	)]
 	public function createFile(
-		#[Schema(description: 'Destination path for the file')]
+		#[Schema(description: 'Destination path for the file, with its adapter, e.g. "local-images:/banners/new.jpg"')]
 		string $path,
 		#[Schema(description: 'Base64-encoded file content')]
 		string $content
@@ -180,7 +180,7 @@ class Media
 		annotations: new ToolAnnotations(idempotentHint: true)
 	)]
 	public function updateFile(
-		#[Schema(description: 'Path of the file to update')]
+		#[Schema(description: 'Path of the file to update, with its adapter, e.g. "local-images:/banners/banner.jpg"')]
 		string $path,
 		#[Schema(description: 'Base64-encoded new file content')]
 		string $content
@@ -196,9 +196,12 @@ class Media
 
 		/** @var HttpDecorator $http */
 		$http = Factory::getContainer()->get('http');
-		$uri  = $http->getUri('v1/media/files/' . $path);
+		$uri  = $http->getUri('v1/media/files/' . $this->encodePath($path));
 
 		$postData = $this->prepareReadMergeUpdatePayload($http, (string) $uri, 'media', $postData, $writableFields);
+
+		// Joomla looks for the adapter only here. Without it, it looks for the file in its default adapter.
+		$postData['path'] = rawurldecode($path);
 
 		$response = $http->patch($uri->toString(), json_encode($postData), ['Content-Type' => 'application/json']);
 
@@ -213,7 +216,7 @@ class Media
 		annotations: new ToolAnnotations(destructiveHint: true)
 	)]
 	public function deleteFile(
-		#[Schema(description: 'Path of the file to delete')]
+		#[Schema(description: 'Path of the file to delete, with its adapter, e.g. "local-images:/banners/banner.jpg"')]
 		string $path
 	): bool
 	{
@@ -221,11 +224,39 @@ class Media
 
 		/** @var HttpDecorator $http */
 		$http     = Factory::getContainer()->get('http');
-		$uri      = $http->getUri('v1/media/files/' . $path);
+		$uri      = $http->getUri('v1/media/files/' . $this->encodePath($path));
 		$response = $http->delete($uri->toString());
 
 		$this->handlePossibleJoomlaAPIError($response);
 
 		return $response->getStatusCode() === 204;
+	}
+
+	/**
+	 * Joomla has no parameter for the adapter. It expects it at the start of the path.
+	 */
+	private function addAdapter(string $adapter, string $path): string
+	{
+		$adapter = rtrim($adapter, ':/');
+
+		if (!str_contains($path, ':'))
+		{
+			return $adapter . ':/' . ltrim($path, '/');
+		}
+
+		if (!str_starts_with($path, $adapter . ':'))
+		{
+			throw new \RuntimeException(sprintf('The path “%s” is not in the adapter “%s”.', $path, $adapter));
+		}
+
+		return $path;
+	}
+
+	/**
+	 * Makes a path fit for a URL, whether it is already URL-encoded or not.
+	 */
+	private function encodePath(string $path): string
+	{
+		return str_replace(['%2F', '%3A'], ['/', ':'], rawurlencode(rawurldecode($path)));
 	}
 }
