@@ -95,4 +95,28 @@ class ToolSchemaTest extends TestCase
 
 		$this->assertSame([], $errors);
 	}
+
+	public static function ticketSearchToolProvider(): array
+	{
+		return [
+			'tickets_tickets_list' => ['listTickets'],
+			'tickets_tickets_open' => ['listOpenTickets'],
+		];
+	}
+
+	/**
+	 * The schema is the only place where a client can learn about the search prefixes ATS supports.
+	 */
+	#[DataProvider('ticketSearchToolProvider')]
+	public function testTicketSearchDocumentsPrefixes(string $method): void
+	{
+		$schema = (new SchemaGenerator(new DocBlockParser()))->generate(
+			new \ReflectionMethod('Dionysopoulos\\Mcp4Joomla\\Server\\Tickets\\Tickets', $method)
+		);
+
+		foreach (['id:', 'title:', 'category:', 'body:'] as $prefix)
+		{
+			$this->assertStringContainsString($prefix, $schema['properties']['filterSearch']['description']);
+		}
+	}
 }

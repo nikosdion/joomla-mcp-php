@@ -26,13 +26,22 @@ class Tickets
 	use VarToLogTrait;
 	use AutoLoggingTrait;
 
+	/**
+	 * Describes the ticket search, including its prefixes, to MCP clients.
+	 */
+	private const SEARCH_DESCRIPTION = 'Search text. Searches ticket titles by default. Start it with a prefix to '
+		. 'search elsewhere: "body:" for the text of the ticket\'s posts (e.g. "body:out of memory"; finds tickets with '
+		. 'a post containing exactly this text, without having to read each ticket; needs ATS 5.6.3 or later, older '
+		. 'versions find nothing), "category:" for category titles, "id:" for a ticket ID, "title:" for ticket titles. '
+		. 'Only one prefix can be used at a time.';
+
 	#[McpTool(
 		name: 'tickets_tickets_list',
-		description: 'List ATS (Akeeba Ticket System) support tickets',
+		description: 'List ATS (Akeeba Ticket System) support tickets, or search them by title or by the text of their posts',
 		annotations: new ToolAnnotations(readOnlyHint: true)
 	)]
 	public function listTickets(
-		#[Schema(description: 'Search filter for tickets')]
+		#[Schema(description: self::SEARCH_DESCRIPTION)]
 		?string $filterSearch = null,
 		#[Schema(description: 'Filter by category ID')]
 		?int $filterCategory = null,
@@ -116,7 +125,7 @@ class Tickets
 		annotations: new ToolAnnotations(readOnlyHint: true)
 	)]
 	public function listOpenTickets(
-		#[Schema(description: 'Search filter for tickets')]
+		#[Schema(description: self::SEARCH_DESCRIPTION)]
 		?string $filterSearch = null,
 		#[Schema(description: 'Filter by category ID')]
 		?int $filterCategory = null,

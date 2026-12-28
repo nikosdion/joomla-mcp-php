@@ -28,7 +28,7 @@ class Posts
 
 	#[McpTool(
 		name: 'tickets_posts_list',
-		description: 'List all ATS (Akeeba Ticket System) ticket posts (replies) across all tickets',
+		description: 'List all ATS (Akeeba Ticket System) ticket posts (replies) across all tickets. To find posts by their text use tickets_tickets_list with the body: search prefix instead',
 		annotations: new ToolAnnotations(readOnlyHint: true)
 	)]
 	public function listPosts(

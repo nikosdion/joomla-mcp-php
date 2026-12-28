@@ -116,7 +116,7 @@ MCP4Joomla auto-discovers tools from PHP classes with `#[McpTool]` attributes. T
 > Requires the [Akeeba Ticket System](https://www.akeeba.com/products/akeeba-ticket-system.html) (ATS) Joomla extension. Attachment download and manager notes require **ATS Pro**.
 
 - `tickets_categories_*` — List and read ATS ticket categories
-- `tickets_tickets_*` — Full CRUD for support tickets (list, read, create, update, delete); `tickets_tickets_read` accepts `includePosts: true` to embed the conversation in one call
+- `tickets_tickets_*` — Full CRUD for support tickets (list, read, create, update, delete); `tickets_tickets_read` accepts `includePosts: true` to embed the conversation in one call; `tickets_tickets_list` and `tickets_tickets_open` search ticket titles, or the text of the posts with the `body:` prefix (ATS 5.6.3 or later)
 - `tickets_posts_*` — Read and manage ticket replies (posts); create a reply with `tickets_posts_create`
 - `tickets_attachments_*` — List, read metadata, and download attachments; download returns images as `ImageContent` (ready for vision models), text/code files as `TextContent`, and ZIP archives expanded into individual file contents
 - `tickets_notes_*` — Manager-only internal notes on tickets (ATS Pro)
@@ -236,6 +236,20 @@ const result = await use_mcp_tool({
   }
 });
 ```
+
+### Search the Text of ATS Support Tickets
+
+```javascript
+// Find the tickets with at least one post containing this text. ATS runs the
+// search, so there is no need to read each ticket. Needs ATS 5.6.3 or later.
+const tickets = await use_mcp_tool({
+  server_name: "mcp4joomla",
+  tool_name: "tickets_tickets_list",
+  arguments: { filterSearch: "body:out of memory", pageLimit: 20 }
+});
+```
+
+`filterSearch` searches ticket titles unless it starts with `body:` (the text of the posts), `category:` (category titles) or `id:` (a ticket ID).
 
 ### Read an ATS Support Ticket with Its Conversation
 
