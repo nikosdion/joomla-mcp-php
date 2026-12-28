@@ -11,6 +11,7 @@ namespace Dionysopoulos\Mcp4Joomla\Server\Fields;
 
 use Dionysopoulos\Mcp4Joomla\Container\Factory;
 use Dionysopoulos\Mcp4Joomla\Utility\AutoLoggingTrait;
+use Dionysopoulos\Mcp4Joomla\Utility\FieldContextTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\GetDataFromResponseTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\HandleJoomlaAPIErrorTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\HttpDecorator;
@@ -32,6 +33,7 @@ class FieldGroups
 	use AutoLoggingTrait;
 	use ReadMergeUpdateTrait;
 	use JsonInputCompatibilityTrait;
+	use FieldContextTrait;
 
 	#[McpTool(
 		name: 'fields_groups_list',
@@ -121,12 +123,14 @@ class FieldGroups
 
 		$postData = [
 			'title'       => $title,
-			'description' => $description,
+			'context'     => $this->getFieldContext($context),
+			'description' => $description ?? '',
 			'state'       => $state,
 			'access'      => $access,
 			'language'    => $language,
 			'note'        => $note,
-			'params'      => $this->normaliseJsonObjectInput($params, 'params'),
+			// The default is what Joomla's own form gives a new group.
+			'params'      => array_replace(['display_readonly' => '1'], $this->normaliseJsonObjectInput($params, 'params') ?? []),
 		];
 
 		$postData = array_filter($postData, fn($v) => $v !== null);

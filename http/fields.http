@@ -17,9 +17,15 @@ Content-Type: application/json
 
 {
 	"title": "Test Field",
+	"context": "com_content.article",
 	"type": "text",
+	"description": "",
+	"default_value": "",
 	"state": 1,
-	"language": "*"
+	"language": "*",
+	"params": {
+		"display": "2"
+	}
 }
 
 ### Update custom field

@@ -17,7 +17,10 @@ Content-Type: application/json
 {
 	"title": "Cassiopeia - Custom",
 	"template": "cassiopeia",
-	"home": false
+	"home": "0",
+	"params": {
+		"brand": "1"
+	}
 }
 
 ### Update site template style
@@ -54,7 +57,10 @@ Content-Type: application/json
 {
 	"title": "Atum - Custom",
 	"template": "atum",
-	"home": false
+	"home": "0",
+	"params": {
+		"monochrome": "0"
+	}
 }
 
 ### Update administrator template style

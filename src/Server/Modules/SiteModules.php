@@ -33,6 +33,19 @@ class SiteModules
 	use ReadMergeUpdateTrait;
 	use JsonInputCompatibilityTrait;
 
+	/**
+	 * What Joomla's own form gives a new module of any type. Joomla cannot store a module without any options, and refuses
+	 * one whose layout is not set.
+	 */
+	private const DEFAULT_PARAMS = [
+		'layout'         => '_:default',
+		'module_tag'     => 'div',
+		'bootstrap_size' => '0',
+		'header_tag'     => 'h3',
+		'header_class'   => '',
+		'style'          => '0',
+	];
+
 	#[McpTool(
 		name: 'modules_site_list',
 		description: 'List existing site modules',
@@ -125,14 +138,16 @@ class SiteModules
 		$postData = [
 			'title'      => $title,
 			'module'     => $module,
+			// Joomla does not take it from the URL. Without it, it forgets the options of the module's type.
+			'client_id'  => 0,
 			'published'  => $published,
 			'access'     => $access ?? 1,
-			'position'   => $position,
+			'position'   => $position ?? '',
 			'note'       => $note,
 			'ordering'   => $ordering,
 			'language'   => $language,
 			'assignment' => $assignment,
-			'params'     => $this->normaliseJsonObjectInput($params, 'params'),
+			'params'     => array_replace(self::DEFAULT_PARAMS, $this->normaliseJsonObjectInput($params, 'params') ?? []),
 		];
 
 		$postData = array_filter($postData, fn($v) => $v !== null);
@@ -196,7 +211,7 @@ class SiteModules
 			'params'     => $this->normaliseJsonObjectInput($params, 'params'),
 		];
 
-		$writableFields = array_keys($postData);
+		$writableFields = [...array_keys($postData), 'assigned'];
 		$postData = array_filter($postData, fn($v) => $v !== null);
 
 		/** @var HttpDecorator $http */
@@ -209,6 +224,9 @@ class SiteModules
 
 		// Joomla refuses a module with a layout option which is not set, even if we did not change its options.
 		$postData['params'] = ($postData['params'] ?? []) + ['layout' => '_:default'];
+
+		// Joomla forgets the menu items unless we send them. It adds the minus sign of excluded ones by itself.
+		$postData['assigned'] = array_map(static fn($id): int => abs((int) $id), $postData['assigned'] ?? []);
 
 		$response = $http->patch($uri->toString(), json_encode($postData), ['Content-Type' => 'application/json']);
 
@@ -229,14 +247,8 @@ class SiteModules
 	{
 		$this->autologMCPTool();
 
-		/** @var HttpDecorator $http */
-		$http     = Factory::getContainer()->get('http');
-		$uri      = $http->getUri('v1/modules/site/' . $id);
-		$response = $http->patch($uri->toString(), json_encode(['published' => -2]), ['Content-Type' => 'application/json']);
-
-		$this->handlePossibleJoomlaAPIError($response);
-
-		return $this->getDataFromResponse($response, 'modules');
+		// Joomla refuses to change the state alone, see updateModule().
+		return $this->updateModule($id, published: -2);
 	}
 
 	#[McpTool(

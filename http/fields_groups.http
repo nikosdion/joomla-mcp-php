@@ -16,6 +16,8 @@ Content-Type: application/json
 
 {
 	"title": "Test Field Group",
+	"context": "com_content.article",
+	"description": "",
 	"state": 1,
 	"language": "*"
 }

@@ -16,6 +16,7 @@ use Dionysopoulos\Mcp4Joomla\Utility\HandleJoomlaAPIErrorTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\HttpDecorator;
 use Dionysopoulos\Mcp4Joomla\Utility\JsonInputCompatibilityTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\ReadMergeUpdateTrait;
+use Dionysopoulos\Mcp4Joomla\Utility\TemplateStyleParamsTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\VarToLogTrait;
 use PhpMcp\Schema\ToolAnnotations;
 use PhpMcp\Server\Attributes\McpTool;
@@ -32,6 +33,7 @@ class SiteStyles
 	use AutoLoggingTrait;
 	use ReadMergeUpdateTrait;
 	use JsonInputCompatibilityTrait;
+	use TemplateStyleParamsTrait;
 
 	#[McpTool(
 		name: 'templates_sitestyles_list',
@@ -101,7 +103,7 @@ class SiteStyles
 		string $template,
 		#[Schema(description: 'Whether this is the default site template style')]
 		?bool $home = false,
-		#[Schema(description: 'Template style parameters as a JSON string or object')]
+		#[Schema(description: 'Template style parameters as a JSON string or object. If left out or empty, they are copied from the first style of the same template.')]
 		array|string|null $params = null
 	)
 	{
@@ -110,7 +112,7 @@ class SiteStyles
 		$postData = [
 			'title'    => $title,
 			'template' => $template,
-			'home'     => $home,
+			'home'     => $home ? '1' : '0',
 			'params'   => $this->normaliseJsonObjectInput($params, 'params'),
 		];
 
@@ -119,6 +121,11 @@ class SiteStyles
 		/** @var HttpDecorator $http */
 		$http = Factory::getContainer()->get('http');
 		$uri  = $http->getUri('v1/templates/styles/site');
+
+		if (empty($postData['params']))
+		{
+			$postData['params'] = $this->getTemplateParams($http, (string) $uri, $template);
+		}
 
 		$response = $http->post($uri->toString(), json_encode($postData), ['Content-Type' => 'application/json']);
 

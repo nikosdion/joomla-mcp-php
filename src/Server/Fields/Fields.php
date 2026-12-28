@@ -11,6 +11,7 @@ namespace Dionysopoulos\Mcp4Joomla\Server\Fields;
 
 use Dionysopoulos\Mcp4Joomla\Container\Factory;
 use Dionysopoulos\Mcp4Joomla\Utility\AutoLoggingTrait;
+use Dionysopoulos\Mcp4Joomla\Utility\FieldContextTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\GetDataFromResponseTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\HandleJoomlaAPIErrorTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\HttpDecorator;
@@ -32,6 +33,17 @@ class Fields
 	use AutoLoggingTrait;
 	use ReadMergeUpdateTrait;
 	use JsonInputCompatibilityTrait;
+	use FieldContextTrait;
+
+	/**
+	 * What Joomla's own form gives a new field of any type. Joomla cannot store a field without any options.
+	 */
+	private const DEFAULT_PARAMS = [
+		'showlabel'        => '1',
+		'display'          => '2',
+		'display_readonly' => '2',
+		'searchindex'      => '0',
+	];
 
 	#[McpTool(
 		name: 'fields_list',
@@ -131,16 +143,17 @@ class Fields
 
 		$postData = [
 			'title'         => $title,
+			'context'       => $this->getFieldContext($context),
 			'type'          => $type,
 			'name'          => $name,
-			'label'         => $label,
-			'description'   => $description,
+			'label'         => $label ?? $title,
+			'description'   => $description ?? '',
 			'state'         => $state,
 			'access'        => $access,
 			'group_id'      => $group_id,
 			'language'      => $language,
-			'default_value' => $default_value,
-			'params'        => $this->normaliseJsonObjectInput($params, 'params'),
+			'default_value' => $default_value ?? '',
+			'params'        => array_replace(self::DEFAULT_PARAMS, $this->normaliseJsonObjectInput($params, 'params') ?? []),
 			'fieldparams'   => $this->normaliseJsonObjectInput($fieldparams, 'fieldparams'),
 		];
 
@@ -210,7 +223,8 @@ class Fields
 			'fieldparams'   => $this->normaliseJsonObjectInput($fieldparams, 'fieldparams'),
 		];
 
-		$writableFields = array_keys($postData);
+		// Joomla forgets the categories of the field unless we send them.
+		$writableFields = [...array_keys($postData), 'assigned_cat_ids'];
 		$postData = array_filter($postData, fn($v) => $v !== null);
 
 		/** @var HttpDecorator $http */

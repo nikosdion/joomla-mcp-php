@@ -22,18 +22,27 @@ Content-Type: application/json
 {
 	"title": "Test Module",
 	"module": "mod_custom",
+	"client_id": 0,
 	"published": 1,
-	"language": "*"
+	"language": "*",
+	"params": {
+		"layout": "_:default"
+	}
 }
 
 ### Update site module
+# Joomla refuses the change without the layout, and forgets the menu assignment unless it is sent.
 PATCH {{baseUrl}}/api/index.php/v1/modules/site/1
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 Content-Type: application/json
 
 {
-	"published": 0
+	"published": 0,
+	"assignment": 0,
+	"params": {
+		"layout": "_:default"
+	}
 }
 
 ### Delete site module (must be trashed first)
