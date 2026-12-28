@@ -132,7 +132,7 @@ class AdminModules
 			'ordering'   => $ordering,
 			'language'   => $language,
 			'assignment' => $assignment,
-			'params'     => $this->normaliseJsonCompatibleInput($params),
+			'params'     => $this->normaliseJsonObjectInput($params, 'params'),
 		];
 
 		$postData = array_filter($postData, fn($v) => $v !== null);
@@ -177,7 +177,7 @@ class AdminModules
 		?string $language = null,
 		#[Schema(description: 'Menu assignment')]
 		?string $assignment = null,
-		#[Schema(description: 'Module parameters as a JSON string or object')]
+		#[Schema(description: 'Module parameters to change, as a JSON string or object. The others keep their value.')]
 		array|string|null $params = null
 	)
 	{
@@ -193,7 +193,7 @@ class AdminModules
 			'ordering'   => $ordering,
 			'language'   => $language,
 			'assignment' => $assignment,
-			'params'     => $this->normaliseJsonCompatibleInput($params),
+			'params'     => $this->normaliseJsonObjectInput($params, 'params'),
 		];
 
 		$writableFields = array_keys($postData);
@@ -203,7 +203,12 @@ class AdminModules
 		$http = Factory::getContainer()->get('http');
 		$uri  = $http->getUri('v1/modules/administrator/' . $id);
 
-		$postData = $this->prepareReadMergeUpdatePayload($http, (string) $uri, 'modules', $postData, $writableFields);
+		$postData = $this->prepareReadMergeUpdatePayload(
+			$http, (string) $uri, 'modules', $postData, $writableFields, ['params']
+		);
+
+		// Joomla refuses a module with a layout option which is not set, even if we did not change its options.
+		$postData['params'] = ($postData['params'] ?? []) + ['layout' => '_:default'];
 
 		$response = $http->patch($uri->toString(), json_encode($postData), ['Content-Type' => 'application/json']);
 

@@ -14,7 +14,6 @@ use Dionysopoulos\Mcp4Joomla\Utility\AutoLoggingTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\GetDataFromResponseTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\HandleJoomlaAPIErrorTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\HttpDecorator;
-use Dionysopoulos\Mcp4Joomla\Utility\JsonInputCompatibilityTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\ReadMergeUpdateTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\VarToLogTrait;
 use PhpMcp\Schema\ToolAnnotations;
@@ -31,7 +30,6 @@ class Plugins
 	use VarToLogTrait;
 	use AutoLoggingTrait;
 	use ReadMergeUpdateTrait;
-	use JsonInputCompatibilityTrait;
 
 	#[McpTool(
 		name: 'plugins_list',
@@ -120,7 +118,7 @@ class Plugins
 
 	#[McpTool(
 		name: 'plugins_update',
-		description: 'Update an existing plugin',
+		description: 'Enable, disable or reorder an existing plugin, or change its access level. The Joomla API cannot change the options of a plugin.',
 		annotations: new ToolAnnotations(idempotentHint: true)
 	)]
 	public function updatePlugin(
@@ -131,9 +129,7 @@ class Plugins
 		#[Schema(description: 'The viewing access level for the plugin')]
 		?int $access = null,
 		#[Schema(description: 'The ordering of the plugin within its group')]
-		?int $ordering = null,
-		#[Schema(description: 'Plugin parameters as a JSON string or object')]
-		array|string|null $params = null
+		?int $ordering = null
 	)
 	{
 		$this->autologMCPTool();
@@ -142,7 +138,6 @@ class Plugins
 			'enabled'  => $enabled,
 			'access'   => $access,
 			'ordering' => $ordering,
-			'params'   => $this->normaliseJsonCompatibleInput($params),
 		];
 
 		$writableFields = array_keys($postData);

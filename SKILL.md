@@ -93,7 +93,7 @@ MCP4Joomla auto-discovers tools from PHP classes with `#[McpTool]` attributes. T
 
 ### Extensions
 - `installer_extensions_*` — Install, update, uninstall extensions
-- `plugins_*` — Plugin management and configuration
+- `plugins_*` — List and read plugins; change their state, order and access level (not their options: the Joomla API does not support that)
 - `joomla_update_*` — Joomla core updates
 
 ### Media & Assets
@@ -165,6 +165,15 @@ Update operations use **read-merge-write** pattern — only provide fields you w
   "articleId": 42,
   "state": 2,
   "featured": true
+}
+```
+
+The same goes for the options in the `params` and `fieldparams` arguments of modules, template styles and custom fields. Give them as a JSON object, or as a string holding one:
+
+```json
+{
+  "id": 17,
+  "params": { "header_class": "h4" }
 }
 ```
 

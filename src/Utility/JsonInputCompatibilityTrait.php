@@ -12,40 +12,13 @@ namespace Dionysopoulos\Mcp4Joomla\Utility;
 trait JsonInputCompatibilityTrait
 {
 	/**
-	 * Accepts either a JSON string or a structured value.
-	 *
-	 * If a JSON string is provided, it is decoded. Invalid JSON is returned unchanged.
-	 */
-	private function normaliseJsonCompatibleInput(mixed $value): mixed
-	{
-		if (!is_string($value))
-		{
-			return $value;
-		}
-
-		$trimmed = trim($value);
-
-		if ($trimmed === '')
-		{
-			return $value;
-		}
-
-		try
-		{
-			return json_decode($value, true, flags: JSON_THROW_ON_ERROR);
-		}
-		catch (\JsonException)
-		{
-			return $value;
-		}
-	}
-
-	/**
 	 * Accepts either an associative array or a JSON object string and returns an associative array.
+	 *
+	 * Null, i.e. an optional argument which was left out, stays null.
 	 */
-	private function normaliseJsonObjectInput(array|string $value, string $fieldName): array
+	private function normaliseJsonObjectInput(array|string|null $value, string $fieldName): ?array
 	{
-		if (is_array($value))
+		if ($value === null || is_array($value))
 		{
 			return $value;
 		}

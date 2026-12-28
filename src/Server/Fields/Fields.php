@@ -140,8 +140,8 @@ class Fields
 			'group_id'      => $group_id,
 			'language'      => $language,
 			'default_value' => $default_value,
-			'params'        => $this->normaliseJsonCompatibleInput($params),
-			'fieldparams'   => $this->normaliseJsonCompatibleInput($fieldparams),
+			'params'        => $this->normaliseJsonObjectInput($params, 'params'),
+			'fieldparams'   => $this->normaliseJsonObjectInput($fieldparams, 'fieldparams'),
 		];
 
 		$postData = array_filter($postData, fn($v) => $v !== null);
@@ -187,9 +187,9 @@ class Fields
 		?string $language = null,
 		#[Schema(description: 'Default value for the field')]
 		?string $default_value = null,
-		#[Schema(description: 'Field parameters as a JSON string or object')]
+		#[Schema(description: 'Field parameters to change, as a JSON string or object. The others keep their value.')]
 		array|string|null $params = null,
-		#[Schema(description: 'Field-specific parameters as a JSON string or object')]
+		#[Schema(description: 'Field-specific parameters to change, as a JSON string or object. The others keep their value.')]
 		array|string|null $fieldparams = null
 	)
 	{
@@ -206,8 +206,8 @@ class Fields
 			'group_id'      => $group_id,
 			'language'      => $language,
 			'default_value' => $default_value,
-			'params'        => $this->normaliseJsonCompatibleInput($params),
-			'fieldparams'   => $this->normaliseJsonCompatibleInput($fieldparams),
+			'params'        => $this->normaliseJsonObjectInput($params, 'params'),
+			'fieldparams'   => $this->normaliseJsonObjectInput($fieldparams, 'fieldparams'),
 		];
 
 		$writableFields = array_keys($postData);
@@ -217,7 +217,9 @@ class Fields
 		$http = Factory::getContainer()->get('http');
 		$uri  = $http->getUri('v1/fields/' . $context . '/' . $id);
 
-		$postData = $this->prepareReadMergeUpdatePayload($http, (string) $uri, 'fields', $postData, $writableFields);
+		$postData = $this->prepareReadMergeUpdatePayload(
+			$http, (string) $uri, 'fields', $postData, $writableFields, ['params', 'fieldparams']
+		);
 
 		$response = $http->patch($uri->toString(), json_encode($postData), ['Content-Type' => 'application/json']);
 

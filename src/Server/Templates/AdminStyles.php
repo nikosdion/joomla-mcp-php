@@ -111,7 +111,7 @@ class AdminStyles
 			'title'    => $title,
 			'template' => $template,
 			'home'     => $home,
-			'params'   => $this->normaliseJsonCompatibleInput($params),
+			'params'   => $this->normaliseJsonObjectInput($params, 'params'),
 		];
 
 		$postData = array_filter($postData, fn($v) => $v !== null);
@@ -141,7 +141,7 @@ class AdminStyles
 		?string $template = null,
 		#[Schema(description: 'Whether this is the default administrator template style')]
 		?bool $home = null,
-		#[Schema(description: 'Template style parameters as a JSON string or object')]
+		#[Schema(description: 'Template style parameters to change, as a JSON string or object. The others keep their value.')]
 		array|string|null $params = null
 	)
 	{
@@ -151,7 +151,7 @@ class AdminStyles
 			'title'    => $title,
 			'template' => $template,
 			'home'     => $home,
-			'params'   => $this->normaliseJsonCompatibleInput($params),
+			'params'   => $this->normaliseJsonObjectInput($params, 'params'),
 		];
 
 		$writableFields = array_keys($postData);
@@ -161,7 +161,9 @@ class AdminStyles
 		$http = Factory::getContainer()->get('http');
 		$uri  = $http->getUri('v1/templates/styles/administrator/' . $id);
 
-		$postData = $this->prepareReadMergeUpdatePayload($http, (string) $uri, 'styles', $postData, $writableFields);
+		$postData = $this->prepareReadMergeUpdatePayload(
+			$http, (string) $uri, 'styles', $postData, $writableFields, ['params']
+		);
 
 		$response = $http->patch($uri->toString(), json_encode($postData), ['Content-Type' => 'application/json']);
 

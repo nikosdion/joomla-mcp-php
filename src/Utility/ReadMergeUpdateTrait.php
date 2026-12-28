@@ -19,6 +19,7 @@ trait ReadMergeUpdateTrait
 	 * @param   string|null    $expectedType    Expected JSON:API `data.type`.
 	 * @param   array          $incomingData    Filtered update data from the MCP tool input.
 	 * @param   array          $writableFields  Field names accepted by the update endpoint.
+	 * @param   array          $optionFields    Fields holding named options. Those not in the incoming data keep their value.
 	 *
 	 * @return  array
 	 */
@@ -27,7 +28,8 @@ trait ReadMergeUpdateTrait
 		string $uri,
 		?string $expectedType,
 		array $incomingData,
-		array $writableFields
+		array $writableFields,
+		array $optionFields = []
 	): array
 	{
 		$currentResponse = $http->get($uri);
@@ -42,6 +44,14 @@ trait ReadMergeUpdateTrait
 		foreach ($writableFields as $field)
 		{
 			$baselinePayload[$field] = $currentAttributes[$field] ?? null;
+		}
+
+		foreach ($optionFields as $field)
+		{
+			if (isset($incomingData[$field]) && is_array($baselinePayload[$field] ?? null))
+			{
+				$incomingData[$field] = array_replace($baselinePayload[$field], $incomingData[$field]);
+			}
 		}
 
 		return array_filter(array_replace($baselinePayload, $incomingData), fn($v) => $v !== null);

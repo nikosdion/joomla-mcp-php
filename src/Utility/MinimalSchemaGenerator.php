@@ -9,15 +9,13 @@ declare(strict_types=1);
 
 namespace Dionysopoulos\Mcp4Joomla\Utility;
 
-use PhpMcp\Server\Utils\SchemaGenerator;
-
 /**
  * A schema generator that strips Schema-attribute-derived fields from tool input schemas.
  *
  * Only preserves `type` and `default` for each property, and the top-level `required` array.
  * This reduces context size for LLMs with limited context windows.
  */
-class MinimalSchemaGenerator extends SchemaGenerator
+class MinimalSchemaGenerator extends ToolSchemaGenerator
 {
 	public function generate(\ReflectionMethod|\ReflectionFunction $reflection): array
 	{

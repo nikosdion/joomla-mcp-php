@@ -33,3 +33,12 @@ of parameters, such as `params`, send at least one field of Joomla's form with a
 value". The API does not apply the defaults of Joomla's forms, and Joomla's form filter drops an empty group altogether.
 
 **How to apply:** `Newsfeeds/Feeds.php` is an example. Add a row to `tests/integration/src/CreateToolsTest.php`.
+
+### Arguments which hold a JSON object
+
+Declare them as `array|string`, or `array|string|null` if they are optional, and read them with
+`normaliseJsonObjectInput()`. `ToolSchemaGenerator` then publishes a schema which accepts an object, a string, and
+an empty list.
+
+**Why:** the library's own generator only describes the array, as a list, and its server then refuses both objects
+and strings. An empty JSON object has already become an empty list when the server validates it.

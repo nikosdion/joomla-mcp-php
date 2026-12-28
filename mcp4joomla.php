@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 use Dionysopoulos\Mcp4Joomla\Container\Factory;
 use Dionysopoulos\Mcp4Joomla\Utility\MinimalSchemaGenerator;
+use Dionysopoulos\Mcp4Joomla\Utility\ToolSchemaGenerator;
 use PhpMcp\Server\Server;
 use PhpMcp\Server\Transports\StdioServerTransport;
 use PhpMcp\Server\Utils\Discoverer;
@@ -190,6 +191,13 @@ function fixToolSchemas(\PhpMcp\Server\Server $server): void
 						// Single non-null type in array: just simplify.
 						$pval['type'] = $nonNullTypes[0];
 						$changed      = true;
+					}
+					elseif (count($nonNullTypes) > 1)
+					{
+						// Several types, e.g. a JSON object or a string holding one.
+						$pval['anyOf'] = array_map(fn($t) => ['type' => $t], $types);
+						unset($pval['type']);
+						$changed = true;
 					}
 				}
 			}
@@ -450,7 +458,7 @@ Tool categories and when to search for them:
 - Modules: site and administrator modules (modules_site_*, modules_admin_*). Use for managing sidebar widgets, footers, and other module positions.
 - Newsfeeds: newsfeeds and newsfeed categories (newsfeeds_*, newsfeeds_categories_*). Use for managing RSS/Atom feed aggregation.
 - Tickets: Akeeba Ticket System support tickets, posts, attachments, and manager notes (tickets_*). Use for managing ATS support tickets, reading ticket conversations, and inspecting attachments. Attachment and manager-note tools require ATS Pro.
-- Plugins: Joomla plugins (plugins_*). Use for listing, reading, or updating plugin settings and state.
+- Plugins: Joomla plugins (plugins_*). Use for listing or reading plugins, and for changing their state, order and access level. The Joomla API cannot read or change their options.
 - Privacy: privacy requests and consents (privacy_requests_*, privacy_consents_*). Use for GDPR privacy management.
 - Redirects: URL redirects (redirects_*). Use for managing 301/302 URL redirects.
 - Tags: content tags (tags_*). Use for managing tags applied to articles and other content.
@@ -460,15 +468,12 @@ INSTRUCTIONS
 		)
 		->build();
 
-	// If --no-schema is set, create a custom Discoverer with MinimalSchemaGenerator.
-	$discoverer = null;
-
-	if ($input->noSchema)
-	{
-		$docBlockParser = new DocBlockParser($log);
-		$schemaGen      = new MinimalSchemaGenerator($docBlockParser);
-		$discoverer     = new Discoverer($server->getRegistry(), $log, $docBlockParser, $schemaGen);
-	}
+	// Use our own schema generators. If --no-schema is set, the one which leaves most of the schema out.
+	$docBlockParser = new DocBlockParser($log);
+	$schemaGen      = $input->noSchema
+		? new MinimalSchemaGenerator($docBlockParser)
+		: new ToolSchemaGenerator($docBlockParser);
+	$discoverer     = new Discoverer($server->getRegistry(), $log, $docBlockParser, $schemaGen);
 
 	$server->discover(
 		basePath: __DIR__,
@@ -481,18 +486,7 @@ INSTRUCTIONS
 	{
 		loadUserCodeFiles($userCodeDir);
 
-		$docBlockParser   = $docBlockParser ?? new DocBlockParser($log);
-		$userSchemaGen    = $input->noSchema
-			? new MinimalSchemaGenerator($docBlockParser)
-			: null;
-		$userDiscoverer   = new Discoverer(
-			$server->getRegistry(),
-			$log,
-			$docBlockParser,
-			$userSchemaGen
-		);
-
-		$userDiscoverer->discover($userCodeDir, ['.']);
+		$discoverer->discover($userCodeDir, ['.']);
 
 		$log->info('User code discovery complete.');
 	}

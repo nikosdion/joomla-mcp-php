@@ -126,7 +126,7 @@ class FieldGroups
 			'access'      => $access,
 			'language'    => $language,
 			'note'        => $note,
-			'params'      => $this->normaliseJsonCompatibleInput($params),
+			'params'      => $this->normaliseJsonObjectInput($params, 'params'),
 		];
 
 		$postData = array_filter($postData, fn($v) => $v !== null);
@@ -164,7 +164,7 @@ class FieldGroups
 		?string $language = null,
 		#[Schema(description: 'Optional note for the field group')]
 		?string $note = null,
-		#[Schema(description: 'Field group parameters as a JSON string or object')]
+		#[Schema(description: 'Field group parameters to change, as a JSON string or object. The others keep their value.')]
 		array|string|null $params = null
 	)
 	{
@@ -177,7 +177,7 @@ class FieldGroups
 			'access'      => $access,
 			'language'    => $language,
 			'note'        => $note,
-			'params'      => $this->normaliseJsonCompatibleInput($params),
+			'params'      => $this->normaliseJsonObjectInput($params, 'params'),
 		];
 
 		$writableFields = array_keys($postData);
@@ -187,7 +187,9 @@ class FieldGroups
 		$http = Factory::getContainer()->get('http');
 		$uri  = $http->getUri('v1/fields/groups/' . $context . '/' . $id);
 
-		$postData = $this->prepareReadMergeUpdatePayload($http, (string) $uri, 'groups', $postData, $writableFields);
+		$postData = $this->prepareReadMergeUpdatePayload(
+			$http, (string) $uri, 'groups', $postData, $writableFields, ['params']
+		);
 
 		$response = $http->patch($uri->toString(), json_encode($postData), ['Content-Type' => 'application/json']);
 

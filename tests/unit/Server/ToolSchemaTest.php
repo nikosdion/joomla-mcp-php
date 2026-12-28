@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace Dionysopoulos\Mcp4Joomla\Tests\Unit\Server;
 
+use Dionysopoulos\Mcp4Joomla\Utility\MinimalSchemaGenerator;
+use Dionysopoulos\Mcp4Joomla\Utility\ToolSchemaGenerator;
 use PhpMcp\Server\Utils\DocBlockParser;
 use PhpMcp\Server\Utils\SchemaGenerator;
 use PhpMcp\Server\Utils\SchemaValidator;
@@ -94,6 +96,38 @@ class ToolSchemaTest extends TestCase
 		);
 
 		$this->assertSame([], $errors);
+	}
+
+	public static function jsonObjectArgumentProvider(): array
+	{
+		$config  = ['Dionysopoulos\\Mcp4Joomla\\Server\\Config\\Config', 'updateApplicationConfig', 'configData', false];
+		$modules = ['Dionysopoulos\\Mcp4Joomla\\Server\\Modules\\SiteModules', 'updateModule', 'params', true];
+
+		return [
+			'required'                 => [ToolSchemaGenerator::class, ...$config],
+			'required, without schema' => [MinimalSchemaGenerator::class, ...$config],
+			'optional'                 => [ToolSchemaGenerator::class, ...$modules],
+			'optional, without schema' => [MinimalSchemaGenerator::class, ...$modules],
+		];
+	}
+
+	/**
+	 * An argument declared as array|string accepts a JSON object, a string, and the empty list an empty object becomes.
+	 */
+	#[DataProvider('jsonObjectArgumentProvider')]
+	public function testJsonObjectArgument(string $generator, string $class, string $method, string $argument, bool $nullable): void
+	{
+		$schema    = (new $generator(new DocBlockParser()))->generate(new \ReflectionMethod($class, $method));
+		$validator = new SchemaValidator(new NullLogger());
+		$accepts   = static fn(mixed $value): bool => $validator->validateAgainstJsonSchema(
+			[$argument => $value], ['type' => 'object', 'properties' => [$argument => $schema['properties'][$argument]]]
+		) === [];
+
+		$this->assertTrue($accepts(['key' => 'value']));
+		$this->assertTrue($accepts('{"key": "value"}'));
+		$this->assertTrue($accepts([]));
+		$this->assertSame($nullable, $accepts(null));
+		$this->assertFalse($accepts(1));
 	}
 
 	public static function ticketSearchToolProvider(): array
