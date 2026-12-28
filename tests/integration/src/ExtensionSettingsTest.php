@@ -117,7 +117,7 @@ final class ExtensionSettingsTest extends IntegrationTestCase
 			}
 		}
 
-		$this->assertSame(16, $checked);
+		$this->assertSame(17, $checked);
 	}
 
 	public function testPlugin(): void

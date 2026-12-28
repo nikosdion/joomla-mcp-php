@@ -14,6 +14,7 @@ use Dionysopoulos\Mcp4Joomla\Utility\AutoLoggingTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\GetDataFromResponseTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\HandleJoomlaAPIErrorTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\HttpDecorator;
+use Dionysopoulos\Mcp4Joomla\Utility\JsonInputCompatibilityTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\ReadMergeUpdateTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\TitleToAliasTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\VarToLogTrait;
@@ -32,6 +33,7 @@ class Banners
 	use AutoLoggingTrait;
 	use TitleToAliasTrait;
 	use ReadMergeUpdateTrait;
+	use JsonInputCompatibilityTrait;
 
 	#[McpTool(
 		name: 'banners_list',
@@ -140,8 +142,8 @@ class Banners
 		?string $metakey = null,
 		#[Schema(description: 'Optional meta description')]
 		?string $metadesc = null,
-		#[Schema(description: 'The image of an image banner and how to display it, e.g. {"imageurl": "images/banners/banner.png", "width": 468, "height": 60, "alt": "Alternative text"}', type: 'object', additionalProperties: true)]
-		?array $params = null
+		#[Schema(description: 'The image of an image banner and how to display it, as a JSON string or object, e.g. {"imageurl": "images/banners/banner.png", "width": 468, "height": 60, "alt": "Alternative text"}')]
+		array|string|null $params = null
 	)
 	{
 		$this->autologMCPTool();
@@ -165,7 +167,7 @@ class Banners
 			'language'         => $language,
 			'metakey'          => $metakey,
 			'metadesc'         => $metadesc,
-			'params'           => ($params ?? []) + ['imageurl' => ''],
+			'params'           => ($this->normaliseJsonObjectInput($params, 'params') ?? []) + ['imageurl' => ''],
 		];
 
 		$postData = array_filter($postData, fn($v) => $v !== null);
