@@ -90,6 +90,7 @@ class Config
 	)
 	{
 		$this->autologMCPTool();
+		$this->checkComponentName($componentName);
 
 		/** @var HttpDecorator $http */
 		$http     = Factory::getContainer()->get('http');
@@ -114,6 +115,7 @@ class Config
 	)
 	{
 		$this->autologMCPTool();
+		$this->checkComponentName($componentName);
 
 		$postData = $this->normaliseJsonObjectInput($configData, 'configData');
 
@@ -128,5 +130,16 @@ class Config
 		$this->handlePossibleJoomlaAPIError($response);
 
 		return $this->getDataFromResponse($response, 'component');
+	}
+
+	/**
+	 * The name is a part of the address. The one for the configuration of the site, "application", has tools of its own.
+	 */
+	private function checkComponentName(string $componentName): void
+	{
+		if (!preg_match('/^com_[a-z0-9_.-]+$/iD', $componentName))
+		{
+			throw new \RuntimeException('The name of the component must be like "com_content".');
+		}
 	}
 }
