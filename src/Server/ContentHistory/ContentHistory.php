@@ -35,7 +35,7 @@ class ContentHistory
 		annotations: new ToolAnnotations(readOnlyHint: true)
 	)]
 	public function listHistory(
-		#[Schema(description: 'The resource type, e.g. "content/articles"')]
+		#[Schema(description: 'The resource type: "content/articles", "banners" or "contacts"')]
 		string $resource,
 		#[Schema(description: 'The ID of the item to retrieve history for')]
 		int $itemId,
@@ -70,11 +70,10 @@ class ContentHistory
 
 	#[McpTool(
 		name: 'contenthistory_keep',
-		description: 'Toggle the keep flag on a content history version',
-		annotations: new ToolAnnotations(idempotentHint: true)
+		description: 'Toggle the keep flag of a content history version. Joomla does not delete a version which has it. Returns the version with its new keep_forever value.'
 	)]
 	public function keepHistory(
-		#[Schema(description: 'The resource type, e.g. "content/articles"')]
+		#[Schema(description: 'The resource type: "content/articles", "banners" or "contacts"')]
 		string $resource,
 		#[Schema(description: 'The ID of the item')]
 		int $itemId,
@@ -85,22 +84,25 @@ class ContentHistory
 		$this->autologMCPTool();
 
 		/** @var HttpDecorator $http */
-		$http     = Factory::getContainer()->get('http');
-		$uri      = $http->getUri('v1/' . $resource . '/' . $itemId . '/contenthistory/' . $versionId . '/keep');
+		$http = Factory::getContainer()->get('http');
+		$this->getVersion($http, $resource, $itemId, $versionId);
+
+		// This is the ID of the version, not of the item.
+		$uri      = $http->getUri('v1/' . $resource . '/' . $versionId . '/contenthistory/keep');
 		$response = $http->patch($uri->toString(), '', ['Content-Type' => 'application/json']);
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, 'history');
+		return (object) ['data' => $this->getVersion($http, $resource, $itemId, $versionId)];
 	}
 
 	#[McpTool(
 		name: 'contenthistory_delete',
-		description: 'Delete a content history version',
+		description: 'Delete a content history version. It must not have the keep flag; see contenthistory_keep.',
 		annotations: new ToolAnnotations(destructiveHint: true)
 	)]
 	public function deleteHistory(
-		#[Schema(description: 'The resource type, e.g. "content/articles"')]
+		#[Schema(description: 'The resource type: "content/articles", "banners" or "contacts"')]
 		string $resource,
 		#[Schema(description: 'The ID of the item')]
 		int $itemId,
@@ -111,12 +113,44 @@ class ContentHistory
 		$this->autologMCPTool();
 
 		/** @var HttpDecorator $http */
-		$http     = Factory::getContainer()->get('http');
-		$uri      = $http->getUri('v1/' . $resource . '/' . $itemId . '/contenthistory/' . $versionId);
+		$http = Factory::getContainer()->get('http');
+
+		// Joomla answers that it has deleted such a version, but it has not.
+		if ((int) $this->getVersion($http, $resource, $itemId, $versionId)->attributes->keep_forever === 1)
+		{
+			throw new \RuntimeException(
+				'Joomla does not delete a version which has the keep flag. Remove the flag with contenthistory_keep first.'
+			);
+		}
+
+		// This is the ID of the version, not of the item.
+		$uri      = $http->getUri('v1/' . $resource . '/' . $versionId . '/contenthistory');
 		$response = $http->delete($uri->toString());
 
 		$this->handlePossibleJoomlaAPIError($response);
 
 		return $response->getStatusCode() === 204;
+	}
+
+	/**
+	 * Returns a version of an item. Joomla itself does not check that the version belongs to the item.
+	 */
+	private function getVersion(HttpDecorator $http, string $resource, int $itemId, int $versionId): object
+	{
+		$uri = $http->getUri('v1/' . $resource . '/' . $itemId . '/contenthistory');
+		$uri->setVar('page[limit]', 1000);
+		$response = $http->get($uri->toString());
+
+		$this->handlePossibleJoomlaAPIError($response);
+
+		foreach ($this->getDataFromResponse($response, 'history')->data as $version)
+		{
+			if ((int) $version->id === $versionId)
+			{
+				return $version;
+			}
+		}
+
+		throw new \RuntimeException(sprintf('Item %d of %s has no version %d.', $itemId, $resource, $versionId));
 	}
 }
