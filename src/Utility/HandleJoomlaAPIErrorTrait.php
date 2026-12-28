@@ -36,14 +36,21 @@ trait HandleJoomlaAPIErrorTrait
 		}
 
 		// If we had a Joomla API error, throw a more descriptive exception.
-		if ($parsedBody && isset($parsedBody->errors) && is_array($parsedBody->errors))
-		{
-			$error = array_shift($parsedBody->errors);
+		$errors = is_object($parsedBody) ? ($parsedBody->errors ?? null) : null;
+		// When PHP itself fails (an Error, not an Exception), Joomla returns one error instead of a list of them.
+		$error = is_array($errors) ? array_shift($errors) : $errors;
 
-			if (is_object($error) && isset($error->title))
+		if (is_object($error) && isset($error->title))
+		{
+			$message = $error->title;
+
+			// In debug mode Joomla also says what happened. The rest of the detail is a stack trace.
+			if (is_string($error->detail ?? null))
 			{
-				throw new \RuntimeException($error->title, isset($error->code) ? (int) $error->code : $statusCode);
+				$message .= ': ' . strtok($error->detail, "\n");
 			}
+
+			throw new \RuntimeException($message, isset($error->code) ? (int) $error->code : $statusCode);
 		}
 
 		// Otherwise, throw a generic exception.

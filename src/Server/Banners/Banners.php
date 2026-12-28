@@ -139,11 +139,15 @@ class Banners
 		#[Schema(description: 'Optional meta keywords, separated by commas')]
 		?string $metakey = null,
 		#[Schema(description: 'Optional meta description')]
-		?string $metadesc = null
+		?string $metadesc = null,
+		#[Schema(description: 'The image of an image banner and how to display it, e.g. {"imageurl": "images/banners/banner.png", "width": 468, "height": 60, "alt": "Alternative text"}', type: 'object', additionalProperties: true)]
+		?array $params = null
 	)
 	{
 		$this->autologMCPTool();
 
+		// The database columns of the description, the custom code and the parameters have no default value. Joomla drops
+		// empty parameters, so there must always be one.
 		$postData = [
 			'name'             => $name,
 			'alias'            => $alias ?: $this->titleToAlias($name),
@@ -152,15 +156,16 @@ class Banners
 			'cid'              => $cid,
 			'type'             => $type,
 			'clickurl'         => $clickUrl,
-			'custombannercode' => $customBannerCode,
+			'custombannercode' => $customBannerCode ?? '',
 			'purchase_type'    => $purchaseType,
 			'track_impressions' => $trackImpressions,
 			'track_clicks'     => $trackClicks,
 			'tags'             => $tags,
-			'description'      => $description,
+			'description'      => $description ?? '',
 			'language'         => $language,
 			'metakey'          => $metakey,
 			'metadesc'         => $metadesc,
+			'params'           => ($params ?? []) + ['imageurl' => ''],
 		];
 
 		$postData = array_filter($postData, fn($v) => $v !== null);

@@ -28,7 +28,12 @@ Content-Type: application/json
 	"state": 1,
 	"type": "0",
 	"clickurl": "https://www.example.com",
-	"language": "*"
+	"language": "*",
+	"description": "",
+	"custombannercode": "",
+	"params": {
+		"imageurl": "images/banners/banner.png"
+	}
 }
 
 ### Update banner

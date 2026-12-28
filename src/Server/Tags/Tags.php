@@ -138,7 +138,7 @@ class Tags
 			'parent_id'   => $parentId,
 			'access'      => $access ?? 1,
 			'language'    => $language,
-			'description' => $description,
+			'description' => $description ?? '', // The database column has no default value
 			'metadesc'    => $metadesc,
 			'metakey'     => $metakey,
 			'note'        => $note,

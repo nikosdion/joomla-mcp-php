@@ -40,10 +40,13 @@ The matrix is the shared one, `docker/e2e/matrix` in `buildfiles`: the oldest Jo
 | `ServerTest` | The MCP handshake, the tools which are offered, the command line options, errors |
 | `LifecycleTest` | Creating, reading, changing and deleting articles and tags; reading users and configuration |
 | `CoreListsTest` | Every list tool of core Joomla, and every filter each of them offers |
+| `CreateToolsTest` | Every create tool of core Joomla, with only its required arguments |
 | `TicketsTest` | Akeeba Ticket System: searching, filtering and sorting |
 
 Joomla silently ignores a filter it does not know, and returns everything. A test which only checks that a filter was sent therefore proves nothing. Each filter is tried on two records: "zebra", which must be found, and "walrus", which must not.
 
 **When you add a list tool or a filter**, add a row to the tables in `CoreListsTest`, or a test to `TicketsTest`. A test fails until you do. If only newer versions of Joomla have the filter, give the row that version: the test is skipped on older ones.
+
+**When you add a create tool**, add a row to `CreateToolsTest::requiredArguments()`. A test fails until you do.
 
 The records come from `Records`, which makes them with our own tools, and from `provision.php`, which makes what our tools cannot.

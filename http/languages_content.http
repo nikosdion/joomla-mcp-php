@@ -20,6 +20,8 @@ Content-Type: application/json
 	"title_native": "Français (France)",
 	"sef": "fr",
 	"image": "fr_fr",
+	"description": "",
+	"metadesc": "",
 	"published": 1
 }
 

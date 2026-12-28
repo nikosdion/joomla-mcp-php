@@ -124,7 +124,7 @@ class Clients
 			'contact'           => $name,
 			'name'              => $contactName,
 			'email'             => $email,
-			'extrainfo'         => $extraInfo,
+			'extrainfo'         => $extraInfo ?? '', // The database column has no default value
 			'state'             => $state,
 			'purchase_type'     => $purchaseType,
 			'track_impressions' => $trackImpressions,

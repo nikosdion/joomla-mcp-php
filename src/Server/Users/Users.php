@@ -129,7 +129,7 @@ class Users
 		?bool $sendEmail = null,
 		#[Schema(description: 'Require the user to reset their password on next login')]
 		?bool $requireReset = null,
-		#[Schema(description: 'An array of user group IDs to assign the user to', items: ['type' => 'integer'], minItems: 1)]
+		#[Schema(description: 'An array of user group IDs to assign the user to. The default is [2], the Registered group.', items: ['type' => 'integer'], minItems: 1)]
 		?array $groups = null
 	)
 	{
@@ -143,7 +143,7 @@ class Users
 			'block'        => $block,
 			'sendEmail'    => $sendEmail,
 			'requireReset' => $requireReset,
-			'groups'       => $groups,
+			'groups'       => $groups ?? [2], // Joomla does not store a user without a group
 		];
 
 		$postData = array_filter($postData, fn($v) => $v !== null);

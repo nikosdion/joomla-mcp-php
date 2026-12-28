@@ -109,6 +109,8 @@ class AdminMenus
 			'title'       => $title,
 			'menutype'    => $menutype,
 			'description' => $description,
+			// Without this Joomla creates a site menu, even through the administrator menus' URL.
+			'client_id'   => 1,
 		];
 
 		$postData = array_filter($postData, fn($v) => $v !== null);

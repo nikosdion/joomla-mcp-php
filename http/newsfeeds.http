@@ -20,7 +20,18 @@ Content-Type: application/json
 	"link": "https://www.joomla.org/announcements.feed",
 	"catid": 5,
 	"published": 1,
-	"language": "*"
+	"language": "*",
+	"description": "",
+	"metadesc": "",
+	"images": {
+		"image_first": ""
+	},
+	"params": {
+		"show_feed_image": ""
+	},
+	"metadata": {
+		"robots": ""
+	}
 }
 
 ### Update newsfeed

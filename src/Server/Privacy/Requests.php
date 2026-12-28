@@ -123,7 +123,7 @@ class Requests
 
 		$postData = [
 			'email'        => $email,
-			'request_type' => $requestType,
+			'request_type' => [1 => 'export', 2 => 'remove'][$requestType] ?? $requestType,
 		];
 
 		$postData = array_filter($postData, fn($v) => $v !== null);

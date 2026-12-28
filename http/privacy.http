@@ -16,7 +16,7 @@ Content-Type: application/json
 
 {
 	"email": "user@example.com",
-	"request_type": 1
+	"request_type": "export"
 }
 
 ### Export privacy request data

@@ -99,7 +99,7 @@ class ContentLanguages
 		string $title,
 		#[Schema(description: 'The native title of the content language')]
 		string $titleNative,
-		#[Schema(description: 'The SEF tag for the language')]
+		#[Schema(description: 'The SEF tag for the language, used in URLs. The default is the language code in lower case, e.g. "en-gb".')]
 		?string $sef = null,
 		#[Schema(description: 'The flag image for the language')]
 		?string $image = null,
@@ -117,15 +117,17 @@ class ContentLanguages
 	{
 		$this->autologMCPTool();
 
+		// Joomla requires a SEF tag. The database columns of the image, description and meta description have no default value.
 		$postData = [
 			'lang_code'    => $langCode,
 			'title'        => $title,
 			'title_native' => $titleNative,
-			'sef'          => $sef,
-			'image'        => $image,
+			'sef'          => $sef ?? strtolower($langCode),
+			'image'        => $image ?? '',
+			'description'  => '',
 			'published'    => $published,
 			'access'       => $access ?? 1,
-			'metadesc'     => $metadesc,
+			'metadesc'     => $metadesc ?? '',
 			'metakey'      => $metakey,
 			'sitename'     => $sitename,
 		];

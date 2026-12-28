@@ -25,6 +25,7 @@ Content-Type: application/json
 	"title": "Test Tag",
 	"alias": "test-tag",
 	"published": 1,
+	"description": "",
 	"language": "*"
 }
 

@@ -18,6 +18,7 @@ Content-Type: application/json
 	"contact": "John Doe",
 	"name": "Acme Corp",
 	"email": "john@example.com",
+	"extrainfo": "",
 	"state": 1
 }
 

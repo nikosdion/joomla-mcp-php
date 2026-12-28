@@ -22,3 +22,14 @@ return $this->getDataFromResponse($response, 'articles');
 ```
 
 The API uses JSON:API format (`application/vnd.api+json`).
+
+### Create tools must work with only their required arguments
+
+When an optional argument is left out, send a neutral default for every database column which is `NOT NULL` without a
+default value (look in Joomla's `installation/sql/mysql/`), even if the tool has no argument for that column. For a group
+of parameters, such as `params`, send at least one field of Joomla's form with an empty value, not an empty object.
+
+**Why:** Joomla's database connection is in strict mode, so creating the record fails with "Field … doesn't have a default
+value". The API does not apply the defaults of Joomla's forms, and Joomla's form filter drops an empty group altogether.
+
+**How to apply:** `Newsfeeds/Feeds.php` is an example. Add a row to `tests/integration/src/CreateToolsTest.php`.

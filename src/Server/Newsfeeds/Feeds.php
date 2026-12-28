@@ -114,7 +114,7 @@ class Feeds
 		string $language = '*',
 		#[Schema(description: 'Newsfeed description')]
 		?string $description = null,
-		#[Schema(description: 'Number of articles to display from the feed', minimum: 0)]
+		#[Schema(description: 'Number of articles to display from the feed. The default is 5.', minimum: 0)]
 		?int $numArticles = null,
 		#[Schema(description: 'Cache time in seconds', minimum: 0)]
 		?int $cacheTime = null,
@@ -130,6 +130,8 @@ class Feeds
 	{
 		$this->autologMCPTool();
 
+		// The database columns of the texts, images, parameters and metadata have no default value. Joomla drops the last
+		// three when they are empty, so there must be something in them.
 		$postData = [
 			'name'        => $name,
 			'link'        => $link,
@@ -138,13 +140,16 @@ class Feeds
 			'published'   => $published,
 			'access'      => $access ?? 1,
 			'language'    => $language,
-			'description' => $description,
-			'numarticles' => $numArticles,
+			'description' => $description ?? '',
+			'numarticles' => $numArticles ?? 5, // As in Joomla's own form
 			'cache_time'  => $cacheTime,
 			'ordering'    => $ordering,
 			'tags'        => $tags,
-			'metadesc'    => $metadesc,
+			'metadesc'    => $metadesc ?? '',
 			'metakey'     => $metakey,
+			'images'      => ['image_first' => ''],
+			'params'      => ['show_feed_image' => ''],
+			'metadata'    => ['robots' => ''],
 		];
 
 		$postData = array_filter($postData, fn($v) => $v !== null);

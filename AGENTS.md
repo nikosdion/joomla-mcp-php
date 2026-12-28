@@ -22,7 +22,7 @@ php mcp4joomla.php server --debug
 php mcp4joomla.php server --log=/path/to/file.log
 ```
 
-Tests use PHPUnit with two suites, Unit (mocked HTTP clients, no Joomla needed) and Integration (creates a throwaway Joomla site in Docker, see `tests/integration/README.md`): `composer test` runs both, `composer test:unit` and `composer test:integration` run one. These record what ran and its results in `tests/integration/reports/`; raw `phpunit` calls do not. See `TESTING.md`. A new list tool or filter needs a row in `tests/integration/src/CoreListsTest.php`. There are no linters or CI pipelines configured.
+Tests use PHPUnit with two suites, Unit (mocked HTTP clients, no Joomla needed) and Integration (creates a throwaway Joomla site in Docker, see `tests/integration/README.md`): `composer test` runs both, `composer test:unit` and `composer test:integration` run one. These record what ran and its results in `tests/integration/reports/`; raw `phpunit` calls do not. See `TESTING.md`. A new list tool or filter needs a row in `tests/integration/src/CoreListsTest.php`, a new create tool one in `CreateToolsTest.php`. There are no linters or CI pipelines configured.
 
 ## Required Environment Variables
 

@@ -16,7 +16,8 @@ Content-Type: application/json
 
 {
 	"title": "Test Admin Menu",
-	"menutype": "test-admin-menu"
+	"menutype": "test-admin-menu",
+	"client_id": 1
 }
 
 ### Update administrator menu

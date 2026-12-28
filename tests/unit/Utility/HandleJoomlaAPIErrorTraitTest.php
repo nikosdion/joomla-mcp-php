@@ -63,6 +63,35 @@ class HandleJoomlaAPIErrorTraitTest extends TestCase
 		$this->stub->handlePossibleJoomlaAPIError($response);
 	}
 
+	/**
+	 * Joomla does this when PHP itself fails.
+	 */
+	public function testSingleErrorInsteadOfListThrowsDescriptive(): void
+	{
+		$response = createJoomlaResponse(500, '{"errors":{"code":500,"title":"Internal server error"}}');
+
+		$this->expectExceptionObject(new \RuntimeException('Internal server error', 500));
+
+		$this->stub->handlePossibleJoomlaAPIError($response);
+	}
+
+	public function testDebugDetailIsReportedWithoutItsStackTrace(): void
+	{
+		$body = json_encode([
+			'errors' => ['code' => 500, 'title' => 'Internal server error', 'detail' => "Error: What failed\nStack trace:\n#0 file.php(1)"],
+		]);
+
+		try
+		{
+			$this->stub->handlePossibleJoomlaAPIError(createJoomlaResponse(500, $body));
+			$this->fail('No exception');
+		}
+		catch (\RuntimeException $e)
+		{
+			$this->assertSame('Internal server error: Error: What failed', $e->getMessage());
+		}
+	}
+
 	public function testNonJsonErrorThrowsGeneric(): void
 	{
 		$response = createJoomlaResponse(500, 'Internal Server Error');
