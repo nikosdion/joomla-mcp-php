@@ -30,4 +30,17 @@ trait FieldContextTrait
 			default               => null,
 		};
 	}
+
+	/**
+	 * Refuses a context which would change the address into that of something else, such as "groups/users" for a field.
+	 *
+	 * This is not a list of the contexts we know, because other extensions have their own.
+	 */
+	private function checkFieldContext(string $context): void
+	{
+		if (!preg_match('#^(?!groups(/|$))[a-z0-9_.-]+(/[a-z0-9_.-]+)*$#iD', $context))
+		{
+			throw new \RuntimeException('The context must be like "content/articles" or "users".');
+		}
+	}
 }

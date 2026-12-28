@@ -62,6 +62,7 @@ class Fields
 	)
 	{
 		$this->autologMCPTool();
+		$this->checkFieldContext($context);
 
 		/** @var HttpDecorator $http */
 		$http = Factory::getContainer()->get('http');
@@ -97,6 +98,7 @@ class Fields
 	)
 	{
 		$this->autologMCPTool();
+		$this->checkFieldContext($context);
 
 		/** @var HttpDecorator $http */
 		$http     = Factory::getContainer()->get('http');
@@ -142,6 +144,7 @@ class Fields
 	)
 	{
 		$this->autologMCPTool();
+		$this->checkFieldContext($context);
 
 		$postData = [
 			'title'         => $title,
@@ -209,6 +212,7 @@ class Fields
 	)
 	{
 		$this->autologMCPTool();
+		$this->checkFieldContext($context);
 
 		$postData = [
 			'title'         => $title,
@@ -257,6 +261,7 @@ class Fields
 	): bool
 	{
 		$this->autologMCPTool();
+		$this->checkFieldContext($context);
 
 		/** @var HttpDecorator $http */
 		$http = Factory::getContainer()->get('http');
