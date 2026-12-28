@@ -43,8 +43,6 @@ class Users
 		?int $filterState = null,
 		#[Schema(description: 'Filter by user group ID')]
 		?int $filterGroup = null,
-		#[Schema(description: 'Filter by registration date range')]
-		?string $filterRange = null,
 		#[Schema(description: 'Maximum number of items to return per page', minimum: 1)]
 		?int $pageLimit = null,
 		#[Schema(description: 'Starting record offset for pagination (0-based)', minimum: 0)]
@@ -64,17 +62,13 @@ class Users
 
 		if ($filterState !== null)
 		{
-			$uri->setVar('filter[state]', $filterState);
+			// Joomla filters by the "blocked" column, so 0 is for the enabled users.
+			$uri->setVar('filter[state]', 1 - $filterState);
 		}
 
 		if ($filterGroup !== null)
 		{
-			$uri->setVar('filter[group]', $filterGroup);
-		}
-
-		if ($filterRange !== null)
-		{
-			$uri->setVar('filter[range]', $filterRange);
+			$uri->setVar('filter[groupid]', $filterGroup);
 		}
 
 		if ($pageLimit !== null)

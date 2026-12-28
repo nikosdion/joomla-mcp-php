@@ -35,8 +35,6 @@ class Consents
 		annotations: new ToolAnnotations(readOnlyHint: true)
 	)]
 	public function listConsents(
-		#[Schema(description: 'Filter by consent state')]
-		?int $filterState = null,
 		#[Schema(description: 'Maximum number of items to return per page', minimum: 1)]
 		?int $pageLimit = null,
 		#[Schema(description: 'Starting record offset for pagination (0-based)', minimum: 0)]
@@ -48,11 +46,6 @@ class Consents
 		/** @var HttpDecorator $http */
 		$http = Factory::getContainer()->get('http');
 		$uri  = $http->getUri('v1/privacy/consents');
-
-		if ($filterState !== null)
-		{
-			$uri->setVar('filter[state]', $filterState);
-		}
 
 		if ($pageLimit !== null)
 		{

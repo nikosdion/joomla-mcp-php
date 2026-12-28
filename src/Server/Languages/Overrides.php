@@ -43,8 +43,6 @@ class Overrides
 	public function listSiteOverrides(
 		#[Schema(description: 'The language code, e.g. "en-GB"')]
 		string $language,
-		#[Schema(description: 'Search overrides by key or value')]
-		?string $filterSearch = null,
 		#[Schema(description: 'Maximum number of items to return per page', minimum: 1)]
 		?int $pageLimit = null,
 		#[Schema(description: 'Starting record offset for pagination (0-based)', minimum: 0)]
@@ -56,11 +54,6 @@ class Overrides
 		/** @var HttpDecorator $http */
 		$http = Factory::getContainer()->get('http');
 		$uri  = $http->getUri('v1/languages/overrides/site/' . $language);
-
-		if ($filterSearch !== null)
-		{
-			$uri->setVar('filter[search]', $filterSearch);
-		}
 
 		if ($pageLimit !== null)
 		{
@@ -202,8 +195,6 @@ class Overrides
 	public function listAdminOverrides(
 		#[Schema(description: 'The language code, e.g. "en-GB"')]
 		string $language,
-		#[Schema(description: 'Search overrides by key or value')]
-		?string $filterSearch = null,
 		#[Schema(description: 'Maximum number of items to return per page', minimum: 1)]
 		?int $pageLimit = null,
 		#[Schema(description: 'Starting record offset for pagination (0-based)', minimum: 0)]
@@ -215,11 +206,6 @@ class Overrides
 		/** @var HttpDecorator $http */
 		$http = Factory::getContainer()->get('http');
 		$uri  = $http->getUri('v1/languages/overrides/administrator/' . $language);
-
-		if ($filterSearch !== null)
-		{
-			$uri->setVar('filter[search]', $filterSearch);
-		}
 
 		if ($pageLimit !== null)
 		{

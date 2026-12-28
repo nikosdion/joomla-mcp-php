@@ -39,19 +39,6 @@ class SiteModules
 		annotations: new ToolAnnotations(readOnlyHint: true)
 	)]
 	public function listModules(
-		#[Schema(description: 'Search filter for the module title')]
-		?string $filterSearch = null,
-		#[Schema(
-			description: 'Filter by publish state: 0=unpublished, 1=published, 2=archived, -2=trashed',
-			enum: [null, 0, 1, 2, -2]
-		)]
-		?int $filterState = null,
-		#[Schema(description: 'Filter by module position')]
-		?int $filterPosition = null,
-		#[Schema(description: 'Filter by module type (e.g. mod_menu)')]
-		?string $filterModule = null,
-		#[Schema(description: 'Filter by access level')]
-		?int $filterAccess = null,
 		#[Schema(description: 'Maximum number of items to return per page', minimum: 1)]
 		?int $pageLimit = null,
 		#[Schema(description: 'Starting record offset for pagination (0-based)', minimum: 0)]
@@ -63,31 +50,6 @@ class SiteModules
 		/** @var HttpDecorator $http */
 		$http = Factory::getContainer()->get('http');
 		$uri  = $http->getUri('v1/modules/site');
-
-		if ($filterSearch !== null)
-		{
-			$uri->setVar('filter[search]', $filterSearch);
-		}
-
-		if ($filterState !== null)
-		{
-			$uri->setVar('filter[state]', $filterState);
-		}
-
-		if ($filterPosition !== null)
-		{
-			$uri->setVar('filter[position]', $filterPosition);
-		}
-
-		if ($filterModule !== null)
-		{
-			$uri->setVar('filter[module]', $filterModule);
-		}
-
-		if ($filterAccess !== null)
-		{
-			$uri->setVar('filter[access]', $filterAccess);
-		}
 
 		if ($pageLimit !== null)
 		{

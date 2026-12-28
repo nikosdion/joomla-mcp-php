@@ -39,19 +39,8 @@ class MenuItems
 		annotations: new ToolAnnotations(readOnlyHint: true)
 	)]
 	public function listMenuItems(
-		#[Schema(description: 'Search menu items by title')]
-		?string $filterSearch = null,
-		#[Schema(
-			description: 'Filter by publish state: 0=unpublished, 1=published, 2=archived, -2=trashed',
-			enum: [null, 0, 1, 2, -2]
-		)]
-		?int $filterState = null,
-		#[Schema(description: 'Filter by language code, or "*" for all languages')]
-		?string $filterLanguage = null,
 		#[Schema(description: 'Filter by menu type identifier')]
 		?string $filterMenutype = null,
-		#[Schema(description: 'Filter by menu item nesting level')]
-		?int $filterLevel = null,
 		#[Schema(description: 'Maximum number of items to return per page', minimum: 1)]
 		?int $pageLimit = null,
 		#[Schema(description: 'Starting record offset for pagination (0-based)', minimum: 0)]
@@ -64,29 +53,9 @@ class MenuItems
 		$http = Factory::getContainer()->get('http');
 		$uri  = $http->getUri('v1/menus/site/items');
 
-		if ($filterSearch !== null)
-		{
-			$uri->setVar('filter[search]', $filterSearch);
-		}
-
-		if ($filterState !== null)
-		{
-			$uri->setVar('filter[published]', $filterState);
-		}
-
-		if ($filterLanguage !== null)
-		{
-			$uri->setVar('filter[language]', $filterLanguage);
-		}
-
 		if ($filterMenutype !== null)
 		{
 			$uri->setVar('filter[menutype]', $filterMenutype);
-		}
-
-		if ($filterLevel !== null)
-		{
-			$uri->setVar('filter[level]', $filterLevel);
 		}
 
 		if ($pageLimit !== null)

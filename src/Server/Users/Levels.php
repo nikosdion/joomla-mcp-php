@@ -37,8 +37,6 @@ class Levels
 		annotations: new ToolAnnotations(readOnlyHint: true)
 	)]
 	public function listLevels(
-		#[Schema(description: 'Search viewing access levels by title')]
-		?string $filterSearch = null,
 		#[Schema(description: 'Maximum number of items to return per page', minimum: 1)]
 		?int $pageLimit = null,
 		#[Schema(description: 'Starting record offset for pagination (0-based)', minimum: 0)]
@@ -50,11 +48,6 @@ class Levels
 		/** @var HttpDecorator $http */
 		$http = Factory::getContainer()->get('http');
 		$uri  = $http->getUri('v1/users/levels');
-
-		if ($filterSearch !== null)
-		{
-			$uri->setVar('filter[search]', $filterSearch);
-		}
 
 		if ($pageLimit !== null)
 		{

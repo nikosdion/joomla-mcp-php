@@ -35,8 +35,6 @@ class Extensions
 		annotations: new ToolAnnotations(readOnlyHint: true)
 	)]
 	public function listExtensions(
-		#[Schema(description: 'Search extensions by name')]
-		?string $filterSearch = null,
 		#[Schema(description: 'Filter by extension type: component, module, plugin, template, library, package')]
 		?string $filterType = null,
 		#[Schema(description: 'Filter by enabled state: 0=disabled, 1=enabled', enum: [0, 1])]
@@ -53,19 +51,14 @@ class Extensions
 		$http = Factory::getContainer()->get('http');
 		$uri  = $http->getUri('v1/extensions');
 
-		if ($filterSearch !== null)
-		{
-			$uri->setVar('filter[search]', $filterSearch);
-		}
-
 		if ($filterType !== null)
 		{
-			$uri->setVar('filter[type]', $filterType);
+			$uri->setVar('type', $filterType);
 		}
 
 		if ($filterState !== null)
 		{
-			$uri->setVar('filter[enabled]', $filterState);
+			$uri->setVar('status', $filterState);
 		}
 
 		if ($pageLimit !== null)

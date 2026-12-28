@@ -3,13 +3,6 @@ GET {{baseUrl}}/api/index.php/v1/menus/site
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 
-### List site menus, with filters
-# Filters:
-# - filter[search]  string  Search by menu title
-GET {{baseUrl}}/api/index.php/v1/menus/site?filter[search]=main
-Authorization: Bearer {{token}}
-Accept: application/vnd.api+json
-
 ### Get site menu data
 GET {{baseUrl}}/api/index.php/v1/menus/site/1
 Authorization: Bearer {{token}}

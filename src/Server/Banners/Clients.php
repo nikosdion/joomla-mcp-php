@@ -37,13 +37,6 @@ class Clients
 		annotations: new ToolAnnotations(readOnlyHint: true)
 	)]
 	public function listClients(
-		#[Schema(description: 'Search filter for the client name')]
-		?string $filterSearch = null,
-		#[Schema(
-			description: 'Filter by state: 0=unpublished, 1=published, 2=archived, -2=trashed',
-			enum: [null, 0, 1, 2, -2]
-		)]
-		?int $filterState = null,
 		#[Schema(description: 'Maximum number of items to return per page', minimum: 1)]
 		?int $pageLimit = null,
 		#[Schema(description: 'Starting record offset for pagination (0-based)', minimum: 0)]
@@ -55,16 +48,6 @@ class Clients
 		/** @var HttpDecorator $http */
 		$http = Factory::getContainer()->get('http');
 		$uri  = $http->getUri('v1/banners/clients');
-
-		if ($filterSearch !== null)
-		{
-			$uri->setVar('filter[search]', $filterSearch);
-		}
-
-		if ($filterState !== null)
-		{
-			$uri->setVar('filter[state]', $filterState);
-		}
 
 		if ($pageLimit !== null)
 		{

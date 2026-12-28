@@ -42,16 +42,12 @@ class Categories
 	)]
 	public function listCategories(
 		#[Schema(description: 'Search filter for the category title')]
-		?int $filterSearch = null,
+		?string $filterSearch = null,
 		#[Schema(
-			description: 'Filter by publish state: 0=unpublished, 1=published, 2=archived, -2=trashed',
+			description: 'Joomla 6.2 and later only; older versions ignore it. Filter by publish state: 0=unpublished, 1=published, 2=archived, -2=trashed',
 			enum: [null, 0, 1, 2, -2]
 		)]
 		?int $filterState = null,
-		#[Schema(description: 'Filter by language code, or "*" for all languages', pattern: '^(\*|[a-z]{2}(-[A-Z]{2})?)$')]
-		?string $filterLanguage = null,
-		#[Schema(description: 'Filter by category nesting level', minimum: 1)]
-		?int $filterLevel = null,
 		#[Schema(description: 'Maximum number of items to return per page', minimum: 1)]
 		?int $pageLimit = null,
 		#[Schema(description: 'Starting record offset for pagination (0-based)', minimum: 0)]
@@ -71,17 +67,7 @@ class Categories
 
 		if ($filterState !== null)
 		{
-			$uri->setVar('filter[published]', $filterState);
-		}
-
-		if ($filterLanguage !== null)
-		{
-			$uri->setVar('filter[language]', $filterLanguage);
-		}
-
-		if ($filterLevel !== null)
-		{
-			$uri->setVar('filter[level]', $filterLevel);
+			$uri->setVar('filter[state]', $filterState);
 		}
 
 		if ($pageLimit !== null)

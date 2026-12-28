@@ -3,14 +3,6 @@ GET {{baseUrl}}/api/index.php/v1/redirects
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 
-### List redirects, with filters
-# Filters:
-# - filter[search]     string  Search by URL
-# - filter[published]  int     0=unpublished, 1=published, 2=archived, -2=trashed
-GET {{baseUrl}}/api/index.php/v1/redirects?filter[published]=1
-Authorization: Bearer {{token}}
-Accept: application/vnd.api+json
-
 ### Get redirect data
 GET {{baseUrl}}/api/index.php/v1/redirects/1
 Authorization: Bearer {{token}}

@@ -39,11 +39,6 @@ class Messages
 		annotations: new ToolAnnotations(readOnlyHint: true)
 	)]
 	public function listMessages(
-		#[Schema(
-			description: 'Filter by message state: 0=unread, 1=read, -2=trashed',
-			enum: [null, 0, 1, -2]
-		)]
-		?int $filterState = null,
 		#[Schema(description: 'Maximum number of items to return per page', minimum: 1)]
 		?int $pageLimit = null,
 		#[Schema(description: 'Starting record offset for pagination (0-based)', minimum: 0)]
@@ -55,11 +50,6 @@ class Messages
 		/** @var HttpDecorator $http */
 		$http = Factory::getContainer()->get('http');
 		$uri  = $http->getUri('v1/messages');
-
-		if ($filterState !== null)
-		{
-			$uri->setVar('filter[state]', $filterState);
-		}
 
 		if ($pageLimit !== null)
 		{

@@ -5,11 +5,10 @@ Accept: application/vnd.api+json
 
 ### List users, with filters
 # Filters:
-# - filter[search]  string  Search by user name
-# - filter[state]   int     0=blocked, 1=active
-# - filter[group]   int     User group ID
-# - filter[range]   string  Date range filter
-GET {{baseUrl}}/api/index.php/v1/users?filter[state]=1
+# - filter[search]   string  Search by user name
+# - filter[state]    int     0=active, 1=blocked
+# - filter[groupid]  int     User group ID
+GET {{baseUrl}}/api/index.php/v1/users?filter[state]=0
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 

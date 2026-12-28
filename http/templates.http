@@ -3,14 +3,6 @@ GET {{baseUrl}}/api/index.php/v1/templates/styles/site
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 
-### List site template styles, with filters
-# Filters:
-# - filter[search]    string  Search by style title
-# - filter[template]  string  Template name
-GET {{baseUrl}}/api/index.php/v1/templates/styles/site?filter[template]=cassiopeia
-Authorization: Bearer {{token}}
-Accept: application/vnd.api+json
-
 ### Get site template style data
 GET {{baseUrl}}/api/index.php/v1/templates/styles/site/10
 Authorization: Bearer {{token}}

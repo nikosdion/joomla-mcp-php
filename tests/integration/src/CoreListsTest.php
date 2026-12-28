@@ -61,6 +61,41 @@ final class CoreListsTest extends IntegrationTestCase
 		'users_list'                     => [],
 	];
 
+	/** A record which must be in the list; "zebra" is the unpublished one */
+	private const LISTED = [
+		'banners_categories_list'        => 'bannerCategory.zebra',
+		'banners_clients_list'           => 'bannerClient.zebra',
+		'banners_list'                   => 'banner.zebra',
+		'contact_categories_list'        => 'contactCategory.zebra',
+		'contact_list'                   => 'contact.zebra',
+		'content_articles_list'          => 'article.zebra',
+		'content_categories_list'        => 'contentCategory.zebra',
+		'fields_groups_list'             => 'fieldGroup.zebra',
+		'fields_list'                    => 'field.zebra',
+		'installer_extensions_list'      => 'extension.disabled',
+		'languages_content_list'         => 'contentLanguage.zebra',
+		// Not the site's: Joomla stores a new site override as an administrator override.
+		'languages_overrides_admin_list' => 'adminOverride.zebra',
+		'menus_adminitems_list'          => 'adminMenuItem.zebra',
+		'menus_siteitems_list'           => 'siteMenuItem.zebra',
+		'menus_sitemenus_list'           => 'siteMenu.zebra',
+		'messages_list'                  => 'message.zebra',
+		'modules_admin_list'             => 'adminModule.zebra',
+		'modules_site_list'              => 'siteModule.zebra',
+		'newsfeeds_categories_list'      => 'newsfeedCategory.zebra',
+		'newsfeeds_list'                 => 'newsfeed.zebra',
+		'plugins_list'                   => 'plugin.disabled',
+		'privacy_consents_list'          => 'privacyConsent.zebra',
+		'privacy_requests_list'          => 'privacyRequest.zebra',
+		'redirects_list'                 => 'redirect.zebra',
+		'tags_list'                      => 'tag.zebra',
+		'templates_adminstyles_list'     => 'adminStyle.zebra',
+		'templates_sitestyles_list'      => 'siteStyle.zebra',
+		'users_groups_list'              => 'userGroup.zebra',
+		'users_levels_list'              => 'accessLevel.zebra',
+		'users_list'                     => 'user.zebra',
+	];
+
 	private static Records $records;
 
 	public static function setUpBeforeClass(): void
@@ -87,6 +122,12 @@ final class CoreListsTest extends IntegrationTestCase
 		}
 
 		$this->assertIsArray(self::call($tool, $arguments)->data);
+
+		if (isset(self::LISTED[$tool]))
+		{
+			$id = self::$records->id(self::LISTED[$tool]);
+			$this->assertContains($id, self::listIds($tool, $arguments));
+		}
 	}
 
 	public function testLanguageStringSearch(): void
@@ -100,106 +141,43 @@ final class CoreListsTest extends IntegrationTestCase
 	}
 
 	/**
-	 * Tool, option, value, the record which must be found (null: there is none), the record which must not, and
-	 * optionally the first version of Joomla which has the filter.
+	 * Tool, option, value, the record which must be found, the record which must not, and optionally the first version of
+	 * Joomla which has the filter.
 	 *
 	 * A value which depends on a record is a function.
 	 */
 	public static function filters(): array
 	{
 		$search = static fn(Records $records): string => 'Zebra ' . $records->unique;
-		$id     = static fn(string $name): Closure => static fn(Records $records): int => (int) $records->id($name);
 		$rows   = [
-			['banners_clients_list', 'filterSearch', 'Provisioned zebra', 'bannerClient.zebra', 'bannerClient.walrus'],
-			['banners_clients_list', 'filterState', 0, 'bannerClient.zebra', 'bannerClient.walrus'],
-			['banners_list', 'filterSearch', 'Provisioned zebra', 'banner.zebra', 'banner.walrus'],
-			['banners_list', 'filterState', 0, 'banner.zebra', 'banner.walrus'],
-			['banners_list', 'filterCategory', $id('bannerParent.zebra'), 'banner.zebra', 'banner.walrus'],
-			['banners_list', 'filterClient', $id('bannerClient.zebra'), 'banner.zebra', 'banner.walrus'],
-			['contact_list', 'filterSearch', $search, 'contact.zebra', 'contact.walrus'],
-			['contact_list', 'filterState', 0, 'contact.zebra', 'contact.walrus'],
-			['contact_list', 'filterCategory', $id('contactCategory.zebra'), 'contact.zebra', 'contact.walrus'],
-			['contact_list', 'filterLanguage', 'en-GB', 'contact.zebra', 'contact.walrus'],
+			['banners_list', 'filterState', 0, 'banner.zebra', 'banner.walrus', '6.1'],
 			['content_articles_list', 'filterAuthor', static fn(): int => self::$site->customerId, 'article.zebra', 'article.walrus'],
-			['content_articles_list', 'filterCategory', $id('contentCategory.zebra'), 'article.zebra', 'article.walrus'],
+			['content_articles_list', 'filterCategory', static fn(Records $records): int => (int) $records->id('contentCategory.zebra'), 'article.zebra', 'article.walrus'],
 			['content_articles_list', 'filterState', 0, 'article.zebra', 'article.walrus'],
 			['content_articles_list', 'filterFeatured', 1, 'article.zebra', 'article.walrus'],
 			['content_articles_list', 'filterTag', static fn(Records $records): array => [(int) $records->id('tag.zebra')], 'article.zebra', 'article.walrus'],
 			['content_articles_list', 'filterLanguage', 'en-GB', 'article.zebra', 'article.walrus'],
 			['content_articles_list', 'filterSearch', $search, 'article.zebra', 'article.walrus'],
-			['fields_groups_list', 'filterSearch', 'Provisioned zebra', 'fieldGroup.zebra', 'fieldGroup.walrus'],
-			['fields_groups_list', 'filterState', 0, 'fieldGroup.zebra', 'fieldGroup.walrus'],
-			['fields_list', 'filterSearch', 'Provisioned zebra', 'field.zebra', 'field.walrus'],
-			['fields_list', 'filterState', 0, 'field.zebra', 'field.walrus'],
-			['installer_extensions_list', 'filterSearch', 'cassiopeia', 'extension.template', 'extension.component'],
 			['installer_extensions_list', 'filterType', 'template', 'extension.template', 'extension.component'],
 			['installer_extensions_list', 'filterState', 0, 'extension.disabled', 'extension.enabled'],
-			['languages_content_list', 'filterState', 0, 'contentLanguage.zebra', 'contentLanguage.walrus'],
-			['languages_overrides_admin_list', 'filterSearch', $search, 'adminOverride.zebra', 'adminOverride.walrus'],
-			['languages_overrides_site_list', 'filterSearch', $search, 'siteOverride.zebra', 'siteOverride.walrus'],
-			// Joomla lists the site's menus here, whichever it is asked for.
-			['menus_adminmenus_list', 'filterSearch', $search, 'siteMenu.zebra', 'siteMenu.walrus'],
-			['menus_sitemenus_list', 'filterSearch', $search, 'siteMenu.zebra', 'siteMenu.walrus'],
-			['messages_list', 'filterState', 1, 'message.zebra', 'message.walrus'],
-			['newsfeeds_list', 'filterSearch', 'Provisioned zebra', 'newsfeed.zebra', 'newsfeed.walrus'],
-			['newsfeeds_list', 'filterState', 0, 'newsfeed.zebra', 'newsfeed.walrus'],
-			['newsfeeds_list', 'filterCategory', $id('newsfeedParent.zebra'), 'newsfeed.zebra', 'newsfeed.walrus'],
-			['newsfeeds_list', 'filterLanguage', 'en-GB', 'newsfeed.zebra', 'newsfeed.walrus'],
+			['menus_adminitems_list', 'filterMenutype', 'admin-zebra', 'adminMenuItem.zebra', 'adminMenuItem.walrus'],
+			['menus_siteitems_list', 'filterMenutype', static fn(Records $records): string => 'zebra-' . $records->unique, 'siteMenuItem.zebra', 'siteMenuItem.walrus'],
 			['plugins_list', 'filterSearch', 'debug', 'plugin.debug', 'plugin.joomla'],
 			['plugins_list', 'filterState', 0, 'plugin.disabled', 'plugin.enabled'],
 			['plugins_list', 'filterFolder', 'system', 'plugin.debug', 'plugin.joomla'],
 			['plugins_list', 'filterElement', 'debug', 'plugin.debug', 'plugin.joomla'],
-			['privacy_consents_list', 'filterState', 0, 'privacyConsent.zebra', 'privacyConsent.walrus'],
-			['privacy_requests_list', 'filterState', 2, 'privacyRequest.zebra', 'privacyRequest.walrus'],
-			['redirects_list', 'filterSearch', static fn(Records $records): string => 'zebra-' . $records->unique, 'redirect.zebra', 'redirect.walrus'],
-			['redirects_list', 'filterState', 0, 'redirect.zebra', 'redirect.walrus'],
 			['tags_list', 'filterSearch', $search, 'tag.zebra', 'tag.walrus'],
-			['tags_list', 'filterState', 0, 'tag.zebra', 'tag.walrus'],
-			['tags_list', 'filterLanguage', 'en-GB', 'tag.zebra', 'tag.walrus'],
-			['templates_adminstyles_list', 'filterSearch', 'Provisioned zebra', 'adminStyle.zebra', 'adminStyle.walrus'],
-			['templates_adminstyles_list', 'filterTemplate', 'cassiopeia', null, 'adminStyle.walrus'],
-			['templates_sitestyles_list', 'filterSearch', 'Provisioned zebra', 'siteStyle.zebra', 'siteStyle.walrus'],
-			['templates_sitestyles_list', 'filterTemplate', 'atum', null, 'siteStyle.walrus'],
-			['users_groups_list', 'filterSearch', $search, 'userGroup.zebra', 'userGroup.walrus'],
-			['users_levels_list', 'filterSearch', $search, 'accessLevel.zebra', 'accessLevel.walrus'],
 			['users_list', 'filterSearch', $search, 'user.zebra', 'user.walrus'],
 			// 0 means disabled, and zebra is the disabled one.
 			['users_list', 'filterState', 0, 'user.zebra', 'user.walrus'],
 			['users_list', 'filterGroup', 3, 'user.zebra', 'user.walrus'],
-			['users_list', 'filterRange', 'past_week', 'user.zebra', 'user.old'],
 		];
 
 		foreach (['banners' => 'banner', 'contact' => 'contact', 'content' => 'content', 'newsfeeds' => 'newsfeed'] as $prefix => $kind)
 		{
 			$tool   = $prefix . '_categories_list';
 			$rows[] = [$tool, 'filterSearch', $search, $kind . 'Category.zebra', $kind . 'Category.walrus'];
-			$rows[] = [$tool, 'filterState', 0, $kind . 'Category.zebra', $kind . 'Category.walrus', '6'];
-			$rows[] = [$tool, 'filterLanguage', 'en-GB', $kind . 'Category.zebra', $kind . 'Category.walrus'];
-			// Up to this level
-			$rows[] = [$tool, 'filterLevel', 1, $kind . 'Category.walrus', $kind . 'Category.zebra'];
-		}
-
-		$menus = [
-			'menus_siteitems_list'  => ['siteMenuItem', $search, static fn(Records $records): string => 'zebra-' . $records->unique],
-			'menus_adminitems_list' => ['adminMenuItem', 'Provisioned zebra', 'admin-zebra'],
-		];
-
-		foreach ($menus as $tool => [$kind, $title, $menu])
-		{
-			$rows[] = [$tool, 'filterSearch', $title, $kind . '.zebra', $kind . '.walrus'];
-			$rows[] = [$tool, 'filterState', 0, $kind . '.zebra', $kind . '.walrus'];
-			$rows[] = [$tool, 'filterLanguage', 'en-GB', $kind . '.zebra', $kind . '.walrus'];
-			$rows[] = [$tool, 'filterMenutype', $menu, $kind . '.zebra', $kind . '.walrus'];
-			$rows[] = [$tool, 'filterLevel', 1, $kind . '.walrus', $kind . '.zebra'];
-		}
-
-		foreach (['modules_site_list' => 'siteModule', 'modules_admin_list' => 'adminModule'] as $tool => $kind)
-		{
-			$rows[] = [$tool, 'filterSearch', 'Provisioned zebra', $kind . '.zebra', $kind . '.walrus'];
-			$rows[] = [$tool, 'filterState', 0, $kind . '.zebra', $kind . '.walrus'];
-			$rows[] = [$tool, 'filterPosition', 'position-zebra', $kind . '.zebra', $kind . '.walrus'];
-			$rows[] = [$tool, 'filterModule', 'mod_custom', $kind . '.zebra', $kind . '.walrus'];
-			$rows[] = [$tool, 'filterAccess', 2, $kind . '.zebra', $kind . '.walrus'];
+			$rows[] = [$tool, 'filterState', 0, $kind . 'Category.zebra', $kind . 'Category.walrus', '6.2'];
 		}
 
 		return array_combine(array_map(static fn(array $row): string => $row[0] . ' ' . $row[1], $rows), $rows);
@@ -207,7 +185,7 @@ final class CoreListsTest extends IntegrationTestCase
 
 	#[DataProvider('filters')]
 	public function testFilter(
-		string $tool, string $option, mixed $value, ?string $found, string $leftOut, string $since = '5'
+		string $tool, string $option, mixed $value, string $found, string $leftOut, string $since = '5'
 	): void
 	{
 		if (version_compare(self::$site->joomla, $since, 'lt'))
@@ -216,26 +194,18 @@ final class CoreListsTest extends IntegrationTestCase
 		}
 
 		$arguments = self::LISTS[$tool];
-		$foundId   = $found === null ? null : self::$records->id($found);
+		$foundId   = self::$records->id($found);
 		$leftOutId = self::$records->id($leftOut);
 		$value     = $value instanceof Closure ? $value(self::$records) : $value;
 
 		// Without the filter both are there. Otherwise the rest would prove nothing.
 		$all = self::listIds($tool, $arguments);
 		$this->assertContains($leftOutId, $all, 'The record to leave out is not in the list without a filter.');
-
-		if ($foundId !== null)
-		{
-			$this->assertContains($foundId, $all, 'The record to find is not in the list without a filter.');
-		}
+		$this->assertContains($foundId, $all, 'The record to find is not in the list without a filter.');
 
 		$filtered = self::listIds($tool, $arguments + [$option => $value]);
 		$this->assertNotContains($leftOutId, $filtered, 'The filter is ignored.');
-
-		if ($foundId !== null)
-		{
-			$this->assertContains($foundId, $filtered, 'The filter does not find what it must find.');
-		}
+		$this->assertContains($foundId, $filtered, 'The filter does not find what it must find.');
 	}
 
 	/**

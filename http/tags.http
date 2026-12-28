@@ -5,10 +5,8 @@ Accept: application/vnd.api+json
 
 ### List tags, with filters
 # Filters:
-# - filter[search]     string  Search by tag title
-# - filter[published]  int     0=unpublished, 1=published, 2=archived, -2=trashed
-# - filter[language]   string  Language code or "*"
-GET {{baseUrl}}/api/index.php/v1/tags?filter[published]=1
+# - filter[search]  string  Search by tag title
+GET {{baseUrl}}/api/index.php/v1/tags?filter[search]=joomla
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 

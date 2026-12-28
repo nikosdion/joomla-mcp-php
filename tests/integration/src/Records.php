@@ -187,8 +187,6 @@ final class Records
 		return [
 			'zebra'  => $create('Zebra', 1, 3),
 			'walrus' => $create('Walrus', 0, 2),
-			// Registered two years ago
-			'old'    => $this->site->customerId,
 		];
 	}
 
@@ -238,29 +236,12 @@ final class Records
 		];
 	}
 
-	private function overrides(string $prefix): array
-	{
-		$ids = [];
-
-		foreach (['zebra', 'walrus'] as $name)
-		{
-			$ids[$name] = strtoupper("COM_TEST_{$name}_{$this->unique}");
-			($this->call)($prefix . '_create', [
-				'language' => 'en-GB', 'key' => $ids[$name], 'value' => ucfirst($name) . ' ' . $this->unique,
-			]);
-		}
-
-		return $ids;
-	}
-
-	private function siteOverride(): array
-	{
-		return $this->overrides('languages_overrides_site');
-	}
-
 	private function adminOverride(): array
 	{
-		return $this->overrides('languages_overrides_admin');
+		$key = "COM_TEST_ZEBRA_" . strtoupper($this->unique);
+		($this->call)('languages_overrides_admin_create', ['language' => 'en-GB', 'key' => $key, 'value' => 'Zebra']);
+
+		return ['zebra' => $key];
 	}
 
 	private function plugin(): array
@@ -278,7 +259,7 @@ final class Records
 		return [
 			'disabled'  => $this->find('installer_extensions_list', static fn(object $e): bool => (int) $e->status === 0),
 			'enabled'   => $this->find('installer_extensions_list', static fn(object $e): bool => (int) $e->status === 1),
-			'template'  => $this->find('installer_extensions_list', static fn(object $e): bool => $e->type === 'template' && stripos($e->name, 'cassiopeia') !== false),
+			'template'  => $this->find('installer_extensions_list', static fn(object $e): bool => $e->type === 'template'),
 			'component' => $this->find('installer_extensions_list', static fn(object $e): bool => $e->type === 'component'),
 		];
 	}

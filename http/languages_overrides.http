@@ -3,13 +3,6 @@ GET {{baseUrl}}/api/index.php/v1/languages/overrides/site/en-GB
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 
-### List site language overrides, with filters
-# Filters:
-# - filter[search]  string  Search by key or value
-GET {{baseUrl}}/api/index.php/v1/languages/overrides/site/en-GB?filter[search]=submit
-Authorization: Bearer {{token}}
-Accept: application/vnd.api+json
-
 ### Get a specific site language override
 GET {{baseUrl}}/api/index.php/v1/languages/overrides/site/en-GB/COM_CONTENT_SAVE_SUCCESS
 Authorization: Bearer {{token}}
@@ -78,13 +71,16 @@ Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 
 ### Search language strings for creating overrides
-# Filters:
-# - filter[language]      string  Language code, e.g. "en-GB"
-# - filter[searchstring]  string  String to search for
-# - filter[searchtype]    string  "constant" or "value"
-GET {{baseUrl}}/api/index.php/v1/languages/overrides/search?filter[language]=en-GB&filter[searchstring]=save&filter[searchtype]=value
+# searchtype is "constant" or "value"
+POST {{baseUrl}}/api/index.php/v1/languages/overrides/search
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
+Content-Type: application/json
+
+{
+	"searchstring": "save",
+	"searchtype": "value"
+}
 
 ### Refresh language override search cache
 POST {{baseUrl}}/api/index.php/v1/languages/overrides/search/cache/refresh

@@ -5,11 +5,9 @@ Accept: application/vnd.api+json
 
 ### List newsfeed categories, with filters
 # Filters:
-# - filter[search]     string  Search by category title
-# - filter[published]  int     0=unpublished, 1=published, 2=archived, -2=trashed
-# - filter[language]   string  Language code or "*"
-# - filter[level]      int     Category nesting level
-GET {{baseUrl}}/api/index.php/v1/newsfeeds/categories?filter[published]=1
+# - filter[search]  string  Search by category title
+# - filter[state]   int     0=unpublished, 1=published, 2=archived, -2=trashed (Joomla 6.2 and later)
+GET {{baseUrl}}/api/index.php/v1/newsfeeds/categories?filter[state]=1
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 

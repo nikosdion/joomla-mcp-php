@@ -66,12 +66,12 @@ class Plugins
 
 		if ($filterState !== null)
 		{
-			$uri->setVar('filter[enabled]', $filterState);
+			$uri->setVar('filter[status]', $filterState);
 		}
 
 		if ($filterFolder !== null)
 		{
-			$uri->setVar('filter[folder]', $filterFolder);
+			$uri->setVar('filter[type]', $filterFolder);
 		}
 
 		if ($filterElement !== null)

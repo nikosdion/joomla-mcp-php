@@ -62,14 +62,12 @@ class TagsTest extends TestCase
 			->method('get')
 			->with($this->callback(function ($url) {
 				$urlStr = (string) $url;
-				return str_contains($urlStr, 'filter[search]=test')
-					&& str_contains($urlStr, 'filter[published]=1');
+				return str_contains($urlStr, 'filter[search]=test');
 			}))
 			->willReturn(createJoomlaResponse(200, $body));
 
 		$result = $this->tags->listTags(
-			filterSearch: 'test',
-			filterState: 1
+			filterSearch: 'test'
 		);
 
 		$this->assertIsObject($result);

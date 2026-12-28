@@ -143,7 +143,7 @@ Tools accept **Markdown for text fields**, which is automatically converted to H
 
 ### Listing with Filters
 
-Most list operations support filtering:
+Some list operations support filtering. Each one offers only the filters which Joomla itself has, so read the tool's options. For example, `content_articles_list`:
 
 ```json
 {
@@ -153,6 +153,8 @@ Most list operations support filtering:
   "filterLanguage": "en-GB"
 }
 ```
+
+A few filters need a newer version of Joomla. Their descriptions say so. Older versions ignore them and return everything. When a tool does not have the filter you need, list everything and pick what you need from the result.
 
 ### Updating Resources
 
@@ -326,7 +328,7 @@ Common errors:
 1. **Always list before create** — Check if resources exist to avoid duplicates
 2. **Read before update** — Verify current state before modifications
 3. **Trash before delete** — Set `state: -2` before permanent deletion
-4. **Use filters** — Narrow results with category, state, language filters
+4. **Use filters** — Narrow results with the filters the tool offers
 5. **Handle errors gracefully** — Check for API errors and provide fallbacks
 6. **Enable debug logging** — Use `--debug` when troubleshooting
 7. **Respect state transitions** — Follow Joomla's publish/unpublish/archive/trash workflow

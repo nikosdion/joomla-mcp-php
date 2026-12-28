@@ -39,17 +39,6 @@ class Contacts
 		annotations: new ToolAnnotations(readOnlyHint: true)
 	)]
 	public function listContacts(
-		#[Schema(description: 'Search contacts by name')]
-		?string $filterSearch = null,
-		#[Schema(
-			description: 'Filter by publish state: 0=unpublished, 1=published, 2=archived, -2=trashed',
-			enum: [null, 0, 1, 2, -2]
-		)]
-		?int $filterState = null,
-		#[Schema(description: 'Filter by category ID')]
-		?int $filterCategory = null,
-		#[Schema(description: 'Filter by language code, or "*" for all languages')]
-		?string $filterLanguage = null,
 		#[Schema(description: 'Maximum number of items to return per page', minimum: 1)]
 		?int $pageLimit = null,
 		#[Schema(description: 'Starting record offset for pagination (0-based)', minimum: 0)]
@@ -61,26 +50,6 @@ class Contacts
 		/** @var HttpDecorator $http */
 		$http = Factory::getContainer()->get('http');
 		$uri  = $http->getUri('v1/contacts');
-
-		if ($filterSearch !== null)
-		{
-			$uri->setVar('filter[search]', $filterSearch);
-		}
-
-		if ($filterState !== null)
-		{
-			$uri->setVar('filter[published]', $filterState);
-		}
-
-		if ($filterCategory !== null)
-		{
-			$uri->setVar('filter[category]', $filterCategory);
-		}
-
-		if ($filterLanguage !== null)
-		{
-			$uri->setVar('filter[language]', $filterLanguage);
-		}
 
 		if ($pageLimit !== null)
 		{

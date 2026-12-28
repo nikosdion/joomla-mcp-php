@@ -41,10 +41,6 @@ class Fields
 	public function listFields(
 		#[Schema(description: 'The context: "content/articles", "content/categories", "contacts/contact", "contacts/mail", "contacts/categories" or "users"')]
 		string $context,
-		#[Schema(description: 'Search filter for field titles')]
-		?string $filterSearch = null,
-		#[Schema(description: 'Filter by field state: 0=unpublished, 1=published')]
-		?int $filterState = null,
 		#[Schema(description: 'Maximum number of items to return per page', minimum: 1)]
 		?int $pageLimit = null,
 		#[Schema(description: 'Starting record offset for pagination (0-based)', minimum: 0)]
@@ -56,16 +52,6 @@ class Fields
 		/** @var HttpDecorator $http */
 		$http = Factory::getContainer()->get('http');
 		$uri  = $http->getUri('v1/fields/' . $context);
-
-		if ($filterSearch !== null)
-		{
-			$uri->setVar('filter[search]', $filterSearch);
-		}
-
-		if ($filterState !== null)
-		{
-			$uri->setVar('filter[state]', $filterState);
-		}
 
 		if ($pageLimit !== null)
 		{

@@ -31,7 +31,7 @@ The site can run on another machine over SSH, with `--host=HOST` or the `e2e.doc
 
 ## Versions
 
-The matrix is the shared one, `docker/e2e/matrix` in `buildfiles`: the oldest Joomla we support on the oldest PHP, and the newest on the newest. A run without options uses the newest pair. This matters here, because some filters only exist in Joomla 6.
+The matrix is the shared one, `docker/e2e/matrix` in `buildfiles`: the oldest Joomla we support on the oldest PHP, and the newest on the newest. A run without options uses the newest pair. This matters here, because some filters only exist in Joomla 6.1 or 6.2.
 
 ## The tests
 
