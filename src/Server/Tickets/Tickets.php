@@ -209,12 +209,8 @@ class Tickets
 		?int $priority = null,
 		#[Schema(description: 'Whether the ticket is publicly visible (0 = private, 1 = public)', enum: [0, 1])]
 		?int $public = null,
-		#[Schema(description: 'When the ticket was originally created', format: 'date-time')]
-		?string $created = null,
 		#[Schema(description: 'The ID of the Joomla user who originally created the ticket')]
 		?int $created_by = null,
-		#[Schema(description: 'When the ticket was last modified', format: 'date-time')]
-		?string $modified = null,
 		#[Schema(description: 'The ID of the Joomla user who last modified the ticket')]
 		?int $modified_by = null
 	)
@@ -227,9 +223,7 @@ class Tickets
 			'content_html' => $content_html,
 			'priority'     => $priority,
 			'public'       => $public,
-			'created'      => $created,
 			'created_by'   => $created_by,
-			'modified'     => $modified,
 			'modified_by'  => $modified_by,
 		];
 
@@ -257,12 +251,8 @@ class Tickets
 		?string $title = null,
 		#[Schema(description: 'The new status of the ticket', enum: ['O', 'P', 'C'])]
 		?string $status = null,
-		#[Schema(description: 'When the ticket was originally created', format: 'date-time')]
-		?string $created = null,
 		#[Schema(description: 'The ID of the Joomla user who originally created the ticket')]
 		?int $created_by = null,
-		#[Schema(description: 'When the ticket was last modified', format: 'date-time')]
-		?string $modified = null,
 		#[Schema(description: 'The ID of the Joomla user who last modified the ticket')]
 		?int $modified_by = null,
 		#[Schema(description: 'Joomla custom field values as a key-value map (field name => value). Existing field values are preserved automatically; only specify fields you want to change.')]
@@ -286,9 +276,7 @@ class Tickets
 		$postData = [
 			'title'       => $title,
 			'status'      => $status,
-			'created'     => $created,
 			'created_by'  => $created_by,
-			'modified'    => $modified,
 			'modified_by' => $modified_by,
 		];
 

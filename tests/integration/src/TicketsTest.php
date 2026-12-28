@@ -228,6 +228,40 @@ final class TicketsTest extends IntegrationTestCase
 		$this->assertSame([], self::call('tickets_attachments_list')->data);
 	}
 
+	public function testAuthorAndEditorOfATicket(): void
+	{
+		$customer = self::$site->customerId;
+		$admin    = self::$site->adminId;
+		$read     = static fn(int $id): array => array_map('intval', array_intersect_key(
+			(array) self::call('tickets_tickets_read', ['id' => $id])->data->attributes,
+			['created_by' => 0, 'modified_by' => 0]
+		));
+
+		$id = (int) self::call('tickets_tickets_create', [
+			'catid'      => self::$site->atsCategories->billing, 'title' => 'Author ' . self::$unique,
+			'public'     => 0, 'priority' => 5, 'content_html' => '<p>Text</p>',
+			'created_by' => $customer, 'modified_by' => $admin,
+		])->data->id;
+		$this->afterwards('tickets_tickets_delete', ['id' => $id]);
+		$this->assertEquals(['created_by' => $customer, 'modified_by' => $admin], $read($id));
+
+		self::call('tickets_tickets_update', ['id' => $id, 'created_by' => $admin, 'modified_by' => $customer]);
+		$this->assertEquals(['created_by' => $admin, 'modified_by' => $customer], $read($id));
+	}
+
+	/**
+	 * ATS decides the dates of a ticket, and drops those it is sent.
+	 */
+	public function testOffersNoDatesForTickets(): void
+	{
+		foreach (['tickets_tickets_create', 'tickets_tickets_update'] as $tool)
+		{
+			$options = array_keys((array) self::$mcp->listTools()[$tool]->inputSchema->properties);
+
+			$this->assertSame([], array_values(array_intersect(['created', 'modified'], $options)), $tool);
+		}
+	}
+
 	/**
 	 * A new list tool, or a new option of one, needs a test here.
 	 */
