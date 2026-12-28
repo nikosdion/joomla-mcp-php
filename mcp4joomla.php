@@ -15,6 +15,9 @@ use PhpMcp\Server\Transports\StdioServerTransport;
 use PhpMcp\Server\Utils\Discoverer;
 use PhpMcp\Server\Utils\DocBlockParser;
 
+// The standard output is for MCP messages only. One PHP notice there, and MCP clients lose the connection.
+ini_set('display_errors', 'stderr');
+
 // Load the Composer autoloader.
 $autoloaderFile = __DIR__ . '/vendor/autoload.php';
 $versionFile    = __DIR__ . '/version.php';
