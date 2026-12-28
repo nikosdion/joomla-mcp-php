@@ -133,6 +133,26 @@ final class ExtensionSettingsTest extends IntegrationTestCase
 		$this->assertEquals(self::comparable($before, ['access']), self::comparable($after, ['access']));
 	}
 
+	public static function moduleTools(): array
+	{
+		return ['site' => ['modules_site', 'siteModule.walrus'], 'administrator' => ['modules_admin', 'adminModule.walrus']];
+	}
+
+	#[DataProvider('moduleTools')]
+	public function testModulePosition(string $tools, string $record): void
+	{
+		$id     = self::$site->records->$record;
+		$stored = static fn(): string => self::call($tools . '_read', ['id' => $id])->data->attributes->position;
+		$before = $stored();
+		$this->afterwards($tools . '_update', ['id' => $id, 'position' => $before]);
+
+		self::call($tools . '_update', ['id' => $id, 'position' => 'sidebar-right']);
+		$this->assertSame('sidebar-right', $stored());
+
+		self::call($tools . '_update', ['id' => $id, 'note' => 'Unrelated']);
+		$this->assertSame('sidebar-right', $stored());
+	}
+
 	private static function comparable(object $attributes, array $except = []): array
 	{
 		return array_diff_key((array) $attributes, array_flip([...self::VOLATILE, ...$except]));

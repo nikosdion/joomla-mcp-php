@@ -106,8 +106,8 @@ class AdminModules
 		int $published = 1,
 		#[Schema(description: 'The Joomla! viewing access level for the module')]
 		?int $access = null,
-		#[Schema(description: 'Module position')]
-		?int $position = null,
+		#[Schema(description: 'The name of the module position, e.g. "cpanel"', maxLength: 50)]
+		?string $position = null,
 		#[Schema(description: 'Optional note for the module')]
 		?string $note = null,
 		#[Schema(description: 'Module ordering')]
@@ -167,8 +167,8 @@ class AdminModules
 		?int $published = null,
 		#[Schema(description: 'The Joomla! viewing access level for the module')]
 		?int $access = null,
-		#[Schema(description: 'Module position')]
-		?int $position = null,
+		#[Schema(description: 'The name of the module position, e.g. "cpanel"', maxLength: 50)]
+		?string $position = null,
 		#[Schema(description: 'Optional note for the module')]
 		?string $note = null,
 		#[Schema(description: 'Module ordering')]
