@@ -29,13 +29,16 @@ class ContentHistory
 	use VarToLogTrait;
 	use AutoLoggingTrait;
 
+	/** The parts of the API which have a history. */
+	private const RESOURCES = ['content/articles', 'banners', 'contacts'];
+
 	#[McpTool(
 		name: 'contenthistory_list',
 		description: 'List content history versions for a resource item',
 		annotations: new ToolAnnotations(readOnlyHint: true)
 	)]
 	public function listHistory(
-		#[Schema(description: 'The resource type: "content/articles", "banners" or "contacts"')]
+		#[Schema(description: 'The resource type', enum: self::RESOURCES)]
 		string $resource,
 		#[Schema(description: 'The ID of the item to retrieve history for')]
 		int $itemId,
@@ -46,6 +49,7 @@ class ContentHistory
 	)
 	{
 		$this->autologMCPTool();
+		$this->checkResource($resource);
 
 		/** @var HttpDecorator $http */
 		$http = Factory::getContainer()->get('http');
@@ -73,7 +77,7 @@ class ContentHistory
 		description: 'Toggle the keep flag of a content history version. Joomla does not delete a version which has it. Returns the version with its new keep_forever value.'
 	)]
 	public function keepHistory(
-		#[Schema(description: 'The resource type: "content/articles", "banners" or "contacts"')]
+		#[Schema(description: 'The resource type', enum: self::RESOURCES)]
 		string $resource,
 		#[Schema(description: 'The ID of the item')]
 		int $itemId,
@@ -82,6 +86,7 @@ class ContentHistory
 	)
 	{
 		$this->autologMCPTool();
+		$this->checkResource($resource);
 
 		/** @var HttpDecorator $http */
 		$http = Factory::getContainer()->get('http');
@@ -102,7 +107,7 @@ class ContentHistory
 		annotations: new ToolAnnotations(destructiveHint: true)
 	)]
 	public function deleteHistory(
-		#[Schema(description: 'The resource type: "content/articles", "banners" or "contacts"')]
+		#[Schema(description: 'The resource type', enum: self::RESOURCES)]
 		string $resource,
 		#[Schema(description: 'The ID of the item')]
 		int $itemId,
@@ -111,6 +116,7 @@ class ContentHistory
 	): bool
 	{
 		$this->autologMCPTool();
+		$this->checkResource($resource);
 
 		/** @var HttpDecorator $http */
 		$http = Factory::getContainer()->get('http');
@@ -152,5 +158,16 @@ class ContentHistory
 		}
 
 		throw new \RuntimeException(sprintf('Item %d of %s has no version %d.', $itemId, $resource, $versionId));
+	}
+
+	/**
+	 * The resource becomes a part of the address. The schema is not enough: the server can run without checking it.
+	 */
+	private function checkResource(string $resource): void
+	{
+		if (!in_array($resource, self::RESOURCES, true))
+		{
+			throw new \RuntimeException('The resource must be one of: ' . implode(', ', self::RESOURCES));
+		}
 	}
 }
