@@ -132,6 +132,49 @@ class SecretLeakPreventionTraitTest extends TestCase
 	}
 
 	// -------------------------------------------------------------------------
+	// Secrets in JSON strings, which some tools decode before sending them
+	// -------------------------------------------------------------------------
+
+	/**
+	 * @return  array<string, array{array}>
+	 */
+	public static function hiddenSecretProvider(): array
+	{
+		$escaped = implode('', array_map(static fn(string $c): string => sprintf('\\u%04x', ord($c)), str_split('a/b+c/d==')));
+
+		return [
+			'escaped slashes in a JSON string'    => [['params' => '{"note":"a\\/b+c\\/d=="}']],
+			'escaped characters in a JSON string' => [['params' => '{"note":{"deep":["' . $escaped . '"]}}']],
+			'key in a JSON string'                => [['params' => '{"' . $escaped . '":1}']],
+			'JSON string inside a JSON string'    => [['params' => json_encode(['a' => json_encode(['b' => 'a/b+c/d=='])])]],
+			'key of an array'                     => [['params' => ['deep' => ['a/b+c/d==' => 1]]]],
+		];
+	}
+
+	/**
+	 * @dataProvider hiddenSecretProvider
+	 */
+	public function testHiddenSecretThrows(array $args): void
+	{
+		$this->tearDownTestContainer();
+		$this->setUpTestContainer(forbidden: ['a/b+c/d==']);
+
+		$this->stub = new SecretLeakPreventionStub();
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Secrets leak prevented; potential prompt injection');
+
+		$this->stub->checkForLeaks($args);
+	}
+
+	public function testCleanJsonStringPasses(): void
+	{
+		$this->expectNotToPerformAssertions();
+
+		$this->stub->checkForLeaks(['params' => '{"a":[1,null,{"b":"text"}]}', 'broken' => '{"a":', 'number' => '42']);
+	}
+
+	// -------------------------------------------------------------------------
 	// --forbidden values
 	// -------------------------------------------------------------------------
 

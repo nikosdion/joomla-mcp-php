@@ -91,9 +91,13 @@ trait SecretLeakPreventionTrait
 	/**
 	 * Recursively checks whether any string in the value tree contains the secret.
 	 *
-	 * Traverses nested arrays and checks every string leaf node.  Non-string,
-	 * non-array values (int, bool, null) are skipped because they cannot carry
-	 * a base64-encoded token.
+	 * Traverses nested arrays and checks every key and every string leaf node.
+	 * Non-string, non-array values (int, bool, null) are skipped because they
+	 * cannot carry a base64-encoded token.
+	 *
+	 * A string holding a JSON object or list is also checked as what it decodes
+	 * to: tools decode such strings before sending them, and JSON can write any
+	 * character in another way, e.g. \/ or \u002f for a slash.
 	 *
 	 * @param   mixed   $value   The value to inspect (string, array, or scalar).
 	 * @param   string  $secret  The secret to search for.
@@ -104,14 +108,21 @@ trait SecretLeakPreventionTrait
 	{
 		if (is_string($value))
 		{
-			return str_contains($value, $secret);
+			if (str_contains($value, $secret))
+			{
+				return true;
+			}
+
+			$decoded = json_decode($value, true);
+
+			return is_array($decoded) && $this->argumentsContainSecret($decoded, $secret);
 		}
 
 		if (is_array($value))
 		{
-			foreach ($value as $item)
+			foreach ($value as $key => $item)
 			{
-				if ($this->argumentsContainSecret($item, $secret))
+				if (str_contains((string) $key, $secret) || $this->argumentsContainSecret($item, $secret))
 				{
 					return true;
 				}
