@@ -10,7 +10,6 @@ declare(strict_types=1);
 namespace Dionysopoulos\Mcp4Joomla\Tests\Integration;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use RuntimeException;
 
 /**
  * Modules, template styles, custom fields, field groups and plugins: the records which have options.
@@ -117,7 +116,7 @@ final class ExtensionSettingsTest extends IntegrationTestCase
 			}
 		}
 
-		$this->assertSame(17, $checked);
+		$this->assertSame(22, $checked);
 	}
 
 	public function testPlugin(): void
@@ -226,13 +225,8 @@ final class ExtensionSettingsTest extends IntegrationTestCase
 			$this->assertSame($title . ' changed', $changed->title);
 			$this->assertEquals(self::comparable($created), self::comparable($changed), $form);
 
-			// Joomla only deletes fields and field groups which are in the trash.
-			if (isset($required['context']))
-			{
-				self::call($tools . '_update', $arguments + ['state' => -2]);
-			}
-
-			self::call($tools . '_delete', $arguments);
+			// Joomla only deletes fields and field groups which are in the trash. Joomla 5 does not say that it did not.
+			$this->assertTrue(self::call($tools . '_delete', $arguments));
 			self::callExpectingError($tools . '_read', $arguments);
 		}
 	}
@@ -256,7 +250,6 @@ final class ExtensionSettingsTest extends IntegrationTestCase
 
 		foreach ([['1', [$item]], ['-1', [$item]], ['-', []], ['0', [0]]] as [$assignment, $assigned])
 		{
-			// Our tools cannot choose menu items.
 			self::patch($uri, ['assignment' => $assignment, 'assigned' => $assigned, 'params' => ['layout' => '_:default']]);
 			$before = self::call($tools . '_read', ['id' => $id])->data->attributes;
 			$this->assertSame($assignment, (string) $before->assignment);
@@ -276,6 +269,110 @@ final class ExtensionSettingsTest extends IntegrationTestCase
 		}
 	}
 
+	#[DataProvider('moduleTools')]
+	public function testModuleOnMenuItems(string $tools): void
+	{
+		[$menuItems, $menu] = $tools === 'modules_site' ? ['menus_siteitems', 'mainmenu'] : ['menus_adminitems', 'admin-walrus'];
+		$items = [];
+
+		foreach (['One', 'Two'] as $name)
+		{
+			$items[] = $id = (int) self::call($menuItems . '_create', [
+				'title' => "$name " . self::$unique, 'menutype' => $menu, 'type' => 'url', 'link' => 'https://www.example.test/',
+			])->data->id;
+			$this->afterwards($menuItems . '_delete', ['id' => $id]);
+		}
+
+		$module = ['title' => 'On menu items ' . self::$unique, 'module' => 'mod_custom'];
+		$id     = (int) self::call($tools . '_create', $module + ['assigned' => $items])->data->id;
+		$this->afterwards($tools . '_delete', ['id' => $id]);
+		$expect = function (string $assignment, array $assigned) use ($tools, $id): void {
+			$stored = self::call($tools . '_read', ['id' => $id])->data->attributes;
+			$this->assertSame($assignment, (string) $stored->assignment);
+			$this->assertEqualsCanonicalizing($assigned, array_map('intval', $stored->assigned));
+		};
+		$update = static fn(array $change): mixed => self::call($tools . '_update', ['id' => $id] + $change);
+
+		// Choosing menu items is enough to show the module only on them.
+		$expect('1', $items);
+		$update(['assigned' => [$items[0]]]);
+		$expect('1', [$items[0]]);
+		$update(['assignment' => '-1']);
+		$expect('-1', [-$items[0]]);
+		$update(['assigned' => $items]);
+		$expect('-1', [-$items[0], -$items[1]]);
+		$update(['assignment' => '0']);
+		$expect('0', [0]);
+		$update(['assigned' => [$items[1]]]);
+		$expect('1', [$items[1]]);
+		$update(['assignment' => '-']);
+		$expect('-', []);
+
+		foreach (['0', '-'] as $assignment)
+		{
+			$contradiction = ['assignment' => $assignment, 'assigned' => $items];
+			$this->assertStringContainsString(
+				'assigned', self::callExpectingError($tools . '_update', ['id' => $id] + $contradiction)
+			);
+			self::callExpectingError($tools . '_create', $module + $contradiction);
+		}
+
+		// Joomla would show such a module nowhere, and everywhere.
+		foreach (['1', '-1'] as $assignment)
+		{
+			$this->assertStringContainsString(
+				'assigned', self::callExpectingError($tools . '_update', ['id' => $id, 'assignment' => $assignment])
+			);
+			self::callExpectingError($tools . '_create', $module + ['assignment' => $assignment]);
+		}
+
+		$expect('-', []);
+	}
+
+	public function testUpdateKeepsMenuItemsOfSiteStyle(): void
+	{
+		$style = (int) self::call('templates_sitestyles_create', ['title' => 'Used ' . self::$unique, 'template' => 'cassiopeia'])->data->id;
+		$this->afterwards('templates_sitestyles_delete', ['id' => $style]);
+		$items = [];
+
+		// More than Joomla returns in one page.
+		foreach (range(1, 25) as $i)
+		{
+			$items[] = $id = (int) self::call('menus_siteitems_create', [
+				'title' => "Styled $i " . self::$unique, 'menutype' => 'mainmenu', 'type' => 'url', 'link' => 'https://www.example.test/',
+				'published' => $i % 2,
+			])->data->id;
+			$this->afterwards('menus_siteitems_delete', ['id' => $id]);
+		}
+
+		self::patch('templates/styles/site/' . $style, ['assigned' => $items]);
+		$styles = static fn(): array => array_unique(array_map(
+			static fn(int $id): int => (int) self::call('menus_siteitems_read', ['id' => $id])->data->attributes->template_style_id, $items
+		));
+		$this->assertSame([$style], $styles());
+
+		self::call('templates_sitestyles_update', ['id' => $style, 'title' => 'Used and changed ' . self::$unique]);
+		$this->assertSame([$style], $styles());
+		$this->assertSame(
+			'Used and changed ' . self::$unique, self::call('templates_sitestyles_read', ['id' => $style])->data->attributes->title
+		);
+	}
+
+	/**
+	 * Joomla's API cannot change a plugin with required options. It complains about options we cannot send.
+	 */
+	public function testExplainsPluginsWithRequiredOptions(): void
+	{
+		$plugin = self::call('plugins_list', ['filterFolder' => 'content', 'filterElement' => 'joomla'])->data[0];
+		$error  = self::callExpectingError('plugins_update', ['id' => (int) $plugin->id, 'ordering' => 5]);
+
+		$this->assertStringContainsString('Nothing was changed', $error);
+		$this->assertStringContainsString('required options', $error);
+		$this->assertSame(
+			$plugin->attributes->ordering, self::call('plugins_read', ['id' => (int) $plugin->id])->data->attributes->ordering
+		);
+	}
+
 	public function testUpdateKeepsCategoriesOfField(): void
 	{
 		$id = self::$site->records->{'field.walrus'};
@@ -289,22 +386,5 @@ final class ExtensionSettingsTest extends IntegrationTestCase
 	private static function comparable(object $attributes, array $except = []): array
 	{
 		return array_diff_key((array) $attributes, array_flip([...self::VOLATILE, ...$except]));
-	}
-
-	/**
-	 * Changes a record through Joomla's API, without our tools.
-	 */
-	private static function patch(string $uri, array $data): void
-	{
-		$reply = file_get_contents(self::$site->url . '/api/index.php/v1/' . $uri, false, stream_context_create(['http' => [
-			'method'  => 'PATCH',
-			'header'  => ['Content-Type: application/json', 'Accept: application/vnd.api+json', 'X-Joomla-Token: ' . self::$site->token],
-			'content' => json_encode($data),
-		]]));
-
-		if ($reply === false)
-		{
-			throw new RuntimeException('Joomla refused to change ' . $uri);
-		}
 	}
 }

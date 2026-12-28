@@ -136,7 +136,7 @@ class SiteStyles
 
 	#[McpTool(
 		name: 'templates_sitestyles_update',
-		description: 'Update an existing site template style',
+		description: 'Update an existing site template style. The menu items which use it keep it, except the ones in the trash: Joomla does not tell us about those.',
 		annotations: new ToolAnnotations(idempotentHint: true)
 	)]
 	public function updateStyle(
@@ -172,6 +172,9 @@ class SiteStyles
 			$http, (string) $uri, 'styles', $postData, $writableFields, ['params']
 		);
 
+		// Joomla takes the style away from every menu item which is not in this list, even if we do not send one.
+		$postData['assigned'] = $this->getMenuItemsWithStyle($http, $id);
+
 		$response = $http->patch($uri->toString(), json_encode($postData), ['Content-Type' => 'application/json']);
 
 		$this->handlePossibleJoomlaAPIError($response);
@@ -199,5 +202,41 @@ class SiteStyles
 		$this->handlePossibleJoomlaAPIError($response);
 
 		return $response->getStatusCode() === 204;
+	}
+
+	/**
+	 * Returns the IDs of the menu items which use a template style.
+	 *
+	 * @return  int[]
+	 */
+	private function getMenuItemsWithStyle(HttpDecorator $http, int $id): array
+	{
+		$uri    = $http->getUri('v1/menus/site/items');
+		$limit  = 1000;
+		$offset = 0;
+		$items  = [];
+
+		do
+		{
+			$uri->setVar('page[limit]', $limit);
+			$uri->setVar('page[offset]', $offset);
+			$response = $http->get($uri->toString());
+
+			$this->handlePossibleJoomlaAPIError($response);
+
+			$page = $this->getDataFromResponse($response, 'items');
+
+			foreach ($page->data as $item)
+			{
+				if ((int) $item->attributes->template_style_id === $id)
+				{
+					$items[] = (int) $item->id;
+				}
+			}
+
+			$offset += $limit;
+		} while ($offset < $limit * (int) ($page->meta->{'total-pages'} ?? 1));
+
+		return $items;
 	}
 }

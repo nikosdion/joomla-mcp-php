@@ -15,6 +15,7 @@ use Dionysopoulos\Mcp4Joomla\Utility\GetDataFromResponseTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\HandleJoomlaAPIErrorTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\HttpDecorator;
 use Dionysopoulos\Mcp4Joomla\Utility\JsonInputCompatibilityTrait;
+use Dionysopoulos\Mcp4Joomla\Utility\ModuleAssignmentTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\ReadMergeUpdateTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\VarToLogTrait;
 use PhpMcp\Schema\ToolAnnotations;
@@ -32,6 +33,7 @@ class SiteModules
 	use AutoLoggingTrait;
 	use ReadMergeUpdateTrait;
 	use JsonInputCompatibilityTrait;
+	use ModuleAssignmentTrait;
 
 	/**
 	 * What Joomla's own form gives a new module of any type. Joomla cannot store a module without any options, and refuses
@@ -127,8 +129,10 @@ class SiteModules
 		?int $ordering = null,
 		#[Schema(description: 'Language code for the module, or "*" for all languages', pattern: '^(\*|[a-z]{2}(-[A-Z]{2})?)$')]
 		string $language = '*',
-		#[Schema(description: 'Menu assignment')]
+		#[Schema(description: 'Where to show the module: "0"=on all pages, "-"=on no page, "1"=only on the pages of the assigned menu items, "-1"=on all pages except those. The default is "1" if there are assigned menu items, otherwise "0".', enum: ['0', '-', '1', '-1'])]
 		?string $assignment = null,
+		#[Schema(description: 'The IDs of the menu items the assignment is about', items: ['type' => 'integer', 'minimum' => 1], uniqueItems: true)]
+		?array $assigned = null,
 		#[Schema(description: 'Module parameters as a JSON string or object')]
 		array|string|null $params = null
 	)
@@ -147,10 +151,12 @@ class SiteModules
 			'ordering'   => $ordering,
 			'language'   => $language,
 			'assignment' => $assignment,
+			'assigned'   => $assigned,
 			'params'     => array_replace(self::DEFAULT_PARAMS, $this->normaliseJsonObjectInput($params, 'params') ?? []),
 		];
 
 		$postData = array_filter($postData, fn($v) => $v !== null);
+		$postData = $this->withMenuAssignment($postData, $assignment, $assigned);
 
 		/** @var HttpDecorator $http */
 		$http = Factory::getContainer()->get('http');
@@ -190,8 +196,10 @@ class SiteModules
 		?int $ordering = null,
 		#[Schema(description: 'Language code for the module, or "*" for all languages', pattern: '^(\*|[a-z]{2}(-[A-Z]{2})?)$')]
 		?string $language = null,
-		#[Schema(description: 'Menu assignment')]
+		#[Schema(description: 'Where to show the module: null=no change, "0"=on all pages, "-"=on no page, "1"=only on the pages of the assigned menu items, "-1"=on all pages except those', enum: [null, '0', '-', '1', '-1'])]
 		?string $assignment = null,
+		#[Schema(description: 'The IDs of the menu items the assignment is about. They replace the ones the module has now.', items: ['type' => 'integer', 'minimum' => 1], uniqueItems: true)]
+		?array $assigned = null,
 		#[Schema(description: 'Module parameters to change, as a JSON string or object. The others keep their value.')]
 		array|string|null $params = null
 	)
@@ -208,10 +216,11 @@ class SiteModules
 			'ordering'   => $ordering,
 			'language'   => $language,
 			'assignment' => $assignment,
+			'assigned'   => $assigned,
 			'params'     => $this->normaliseJsonObjectInput($params, 'params'),
 		];
 
-		$writableFields = [...array_keys($postData), 'assigned'];
+		$writableFields = array_keys($postData);
 		$postData = array_filter($postData, fn($v) => $v !== null);
 
 		/** @var HttpDecorator $http */
@@ -225,8 +234,8 @@ class SiteModules
 		// Joomla refuses a module with a layout option which is not set, even if we did not change its options.
 		$postData['params'] = ($postData['params'] ?? []) + ['layout' => '_:default'];
 
-		// Joomla forgets the menu items unless we send them. It adds the minus sign of excluded ones by itself.
-		$postData['assigned'] = array_map(static fn($id): int => abs((int) $id), $postData['assigned'] ?? []);
+		// Joomla forgets the menu items unless we send them.
+		$postData = $this->withMenuAssignment($postData, $assignment, $assigned);
 
 		$response = $http->patch($uri->toString(), json_encode($postData), ['Content-Type' => 'application/json']);
 

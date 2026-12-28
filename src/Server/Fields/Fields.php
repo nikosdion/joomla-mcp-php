@@ -11,6 +11,7 @@ namespace Dionysopoulos\Mcp4Joomla\Server\Fields;
 
 use Dionysopoulos\Mcp4Joomla\Container\Factory;
 use Dionysopoulos\Mcp4Joomla\Utility\AutoLoggingTrait;
+use Dionysopoulos\Mcp4Joomla\Utility\DeleteThroughTrashTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\FieldContextTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\GetDataFromResponseTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\HandleJoomlaAPIErrorTrait;
@@ -31,6 +32,7 @@ class Fields
 	use GetDataFromResponseTrait;
 	use VarToLogTrait;
 	use AutoLoggingTrait;
+	use DeleteThroughTrashTrait;
 	use ReadMergeUpdateTrait;
 	use JsonInputCompatibilityTrait;
 	use FieldContextTrait;
@@ -244,7 +246,7 @@ class Fields
 
 	#[McpTool(
 		name: 'fields_delete',
-		description: 'Delete a custom field',
+		description: 'Permanently deletes a custom field. Moves it to the trash first if needed.',
 		annotations: new ToolAnnotations(destructiveHint: true)
 	)]
 	public function deleteField(
@@ -257,12 +259,9 @@ class Fields
 		$this->autologMCPTool();
 
 		/** @var HttpDecorator $http */
-		$http     = Factory::getContainer()->get('http');
-		$uri      = $http->getUri('v1/fields/' . $context . '/' . $id);
-		$response = $http->delete($uri->toString());
+		$http = Factory::getContainer()->get('http');
+		$uri  = $http->getUri('v1/fields/' . $context . '/' . $id);
 
-		$this->handlePossibleJoomlaAPIError($response);
-
-		return $response->getStatusCode() === 204;
+		return $this->deleteThroughTrash($http, $uri->toString(), fn() => $this->updateField($context, $id, state: -2));
 	}
 }

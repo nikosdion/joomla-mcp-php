@@ -225,7 +225,9 @@ class Banners
 		#[Schema(description: 'Optional meta keywords, separated by commas')]
 		?string $metakey = null,
 		#[Schema(description: 'Optional meta description')]
-		?string $metadesc = null
+		?string $metadesc = null,
+		#[Schema(description: 'Banner options to change, as a JSON string or object, e.g. {"imageurl": "images/banners/banner.png", "width": 468, "height": 60, "alt": "Alternative text"}. The others keep their value.')]
+		array|string|null $params = null
 	)
 	{
 		$this->autologMCPTool();
@@ -247,6 +249,7 @@ class Banners
 			'language'         => $language,
 			'metakey'          => $metakey,
 			'metadesc'         => $metadesc,
+			'params'           => $this->normaliseJsonObjectInput($params, 'params'),
 		];
 
 		$writableFields = array_keys($postData);
@@ -256,7 +259,9 @@ class Banners
 		$http = Factory::getContainer()->get('http');
 		$uri  = $http->getUri('v1/banners/' . $id);
 
-		$postData = $this->prepareReadMergeUpdatePayload($http, (string) $uri, 'banners', $postData, $writableFields);
+		$postData = $this->prepareReadMergeUpdatePayload(
+			$http, (string) $uri, 'banners', $postData, $writableFields, ['params']
+		);
 
 		$response = $http->patch($uri->toString(), json_encode($postData), ['Content-Type' => 'application/json']);
 

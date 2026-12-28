@@ -127,4 +127,21 @@ abstract class IntegrationTestCase extends TestCase
 	{
 		$this->cleanUp[] = [$tool, $arguments];
 	}
+
+	/**
+	 * Changes a record through Joomla's API, without our tools.
+	 */
+	protected static function patch(string $uri, array $data): void
+	{
+		$reply = file_get_contents(self::$site->url . '/api/index.php/v1/' . $uri, false, stream_context_create(['http' => [
+			'method'  => 'PATCH',
+			'header'  => ['Content-Type: application/json', 'Accept: application/vnd.api+json', 'X-Joomla-Token: ' . self::$site->token],
+			'content' => json_encode($data),
+		]]));
+
+		if ($reply === false)
+		{
+			throw new RuntimeException('Joomla refused to change ' . $uri);
+		}
+	}
 }

@@ -10,10 +10,12 @@ declare(strict_types=1);
 namespace Dionysopoulos\Mcp4Joomla\Server\Menus;
 
 use Dionysopoulos\Mcp4Joomla\Container\Factory;
+use Dionysopoulos\Mcp4Joomla\Utility\AliasMenuItemTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\AutoLoggingTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\GetDataFromResponseTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\HandleJoomlaAPIErrorTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\HttpDecorator;
+use Dionysopoulos\Mcp4Joomla\Utility\JsonInputCompatibilityTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\ReadMergeUpdateTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\TitleToAliasTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\VarToLogTrait;
@@ -30,6 +32,8 @@ class MenuItems
 	use GetDataFromResponseTrait;
 	use VarToLogTrait;
 	use AutoLoggingTrait;
+	use AliasMenuItemTrait;
+	use JsonInputCompatibilityTrait;
 	use TitleToAliasTrait;
 	use ReadMergeUpdateTrait;
 
@@ -106,9 +110,9 @@ class MenuItems
 		string $title,
 		#[Schema(description: 'Menu type identifier this item belongs to', minLength: 1)]
 		string $menutype,
-		#[Schema(description: 'Menu item type, e.g. "component"')]
+		#[Schema(description: 'Menu item type: "component", "url", "alias", "heading", "separator"')]
 		string $type,
-		#[Schema(description: 'The link URL for the menu item')]
+		#[Schema(description: 'The link URL for the menu item. Leave it empty for the types "alias", "heading" and "separator".')]
 		string $link,
 		#[Schema(description: 'URL slug for the menu item', pattern: '^[a-z0-9-_]+$')]
 		?string $alias = null,
@@ -134,7 +138,9 @@ class MenuItems
 		#[Schema(description: 'Whether this menu item is the home page')]
 		?bool $home = null,
 		#[Schema(description: 'Request parameters for component menu items, e.g. {"id": 5} to target a Single Article or Single Category. Corresponds to the request[] fields Joomla requires when type=component.', type: 'object', additionalProperties: true)]
-		?array $request = null
+		?array $request = null,
+		#[Schema(description: 'Options of the menu item, as a JSON string or object. A menu item of the type "alias" needs {"aliasoptions": 101}, where 101 is the ID of the menu item it points to; with "alias_redirect": 1 it redirects there.')]
+		array|string|null $params = null
 	)
 	{
 		$this->autologMCPTool();
@@ -155,9 +161,11 @@ class MenuItems
 			'browserNav'   => $browserNav,
 			'home'         => $home,
 			'request'      => $request,
+			'params'       => $this->normaliseJsonObjectInput($params, 'params'),
 		];
 
 		$postData = array_filter($postData, fn($v) => $v !== null);
+		$postData = $this->prepareAliasMenuItem($postData);
 
 		/** @var HttpDecorator $http */
 		$http = Factory::getContainer()->get('http');
@@ -184,9 +192,9 @@ class MenuItems
 		?string $alias = null,
 		#[Schema(description: 'Menu type identifier this item belongs to')]
 		?string $menutype = null,
-		#[Schema(description: 'Menu item type, e.g. "component"')]
+		#[Schema(description: 'Menu item type: "component", "url", "alias", "heading", "separator"')]
 		?string $type = null,
-		#[Schema(description: 'The link URL for the menu item')]
+		#[Schema(description: 'The link URL for the menu item. Leave it empty for the types "alias", "heading" and "separator".')]
 		?string $link = null,
 		#[Schema(description: 'Parent menu item ID, 1 for root')]
 		?int $parentId = null,
@@ -210,7 +218,9 @@ class MenuItems
 		#[Schema(description: 'Whether this menu item is the home page')]
 		?bool $home = null,
 		#[Schema(description: 'Request parameters for component menu items, e.g. {"id": 5} to target a Single Article or Single Category. Corresponds to the request[] fields Joomla requires when type=component.', type: 'object', additionalProperties: true)]
-		?array $request = null
+		?array $request = null,
+		#[Schema(description: 'Options of the menu item to change, as a JSON string or object. The others keep their value. A menu item of the type "alias" needs {"aliasoptions": 101}, where 101 is the ID of the menu item it points to; with "alias_redirect": 1 it redirects there.')]
+		array|string|null $params = null
 	)
 	{
 		$this->autologMCPTool();
@@ -231,6 +241,7 @@ class MenuItems
 			'browserNav'   => $browserNav,
 			'home'         => $home,
 			'request'      => $request,
+			'params'       => $this->normaliseJsonObjectInput($params, 'params'),
 		];
 
 		$writableFields = array_keys($postData);
@@ -240,7 +251,10 @@ class MenuItems
 		$http = Factory::getContainer()->get('http');
 		$uri  = $http->getUri('v1/menus/site/items/' . $id);
 
-		$postData = $this->prepareReadMergeUpdatePayload($http, (string) $uri, 'items', $postData, $writableFields);
+		$postData = $this->prepareReadMergeUpdatePayload(
+			$http, (string) $uri, 'items', $postData, $writableFields, ['params']
+		);
+		$postData = $this->prepareAliasMenuItem($postData);
 
 		$response = $http->patch($uri->toString(), json_encode($postData), ['Content-Type' => 'application/json']);
 

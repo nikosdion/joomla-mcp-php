@@ -63,6 +63,25 @@ final class LifecycleTest extends IntegrationTestCase
 		self::callExpectingError('tags_read', ['id' => $id]);
 	}
 
+	public function testBannerKeepsItsOptions(): void
+	{
+		$category = (int) self::call('banners_categories_create', ['title' => 'Banner options ' . self::$unique])->data->id;
+		$this->afterwards('banners_categories_delete', ['id' => $category]);
+		$image    = ['imageurl' => 'images/banners/banner.png', 'width' => 468, 'height' => 60, 'alt' => 'Before'];
+		$id       = (int) self::call('banners_create', ['name' => 'Options ' . self::$unique, 'catId' => $category, 'params' => $image])->data->id;
+		$this->afterwards('banners_delete', ['id' => $id]);
+		$stored   = static fn(): array => (array) self::call('banners_read', ['id' => $id])->data->attributes->params;
+
+		self::call('banners_update', ['id' => $id, 'description' => 'Changed']);
+		$this->assertEquals($image, $stored());
+
+		foreach ([['alt' => 'Object'], json_encode(['alt' => 'Text'])] as $params)
+		{
+			self::call('banners_update', ['id' => $id, 'params' => $params]);
+			$this->assertEquals(['alt' => is_array($params) ? 'Object' : 'Text'] + $image, $stored());
+		}
+	}
+
 	public function testReadsUsers(): void
 	{
 		$this->assertContains((string) self::$site->adminId, self::listIds('users_list'));

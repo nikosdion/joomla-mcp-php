@@ -118,7 +118,7 @@ class Plugins
 
 	#[McpTool(
 		name: 'plugins_update',
-		description: 'Enable, disable or reorder an existing plugin, or change its access level. The Joomla API cannot change the options of a plugin.',
+		description: 'Enable, disable or reorder an existing plugin, or change its access level. The Joomla API cannot change the options of a plugin, and cannot change a plugin with required options at all.',
 		annotations: new ToolAnnotations(idempotentHint: true)
 	)]
 	public function updatePlugin(
@@ -151,7 +151,23 @@ class Plugins
 
 		$response = $http->patch($uri->toString(), json_encode($postData), ['Content-Type' => 'application/json']);
 
-		$this->handlePossibleJoomlaAPIError($response);
+		try
+		{
+			$this->handlePossibleJoomlaAPIError($response);
+		}
+		catch (\RuntimeException $e)
+		{
+			if ($response->getStatusCode() !== 400)
+			{
+				throw $e;
+			}
+
+			// Joomla checks the options without their stored values, and refuses to be sent any.
+			throw new \RuntimeException(sprintf(
+				'Nothing was changed. The Joomla API cannot change a plugin with required options. Change it in the administrator of the site instead. Joomla said: %s',
+				$e->getMessage()
+			), $e->getCode(), $e);
+		}
 
 		return $this->getDataFromResponse($response, 'plugins');
 	}
