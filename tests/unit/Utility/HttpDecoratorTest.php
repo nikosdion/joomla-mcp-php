@@ -12,6 +12,8 @@ namespace Dionysopoulos\Mcp4Joomla\Tests\Unit\Utility;
 use Dionysopoulos\Mcp4Joomla\Tests\Unit\Stubs\SpyLogger;
 use Dionysopoulos\Mcp4Joomla\Utility\HttpDecorator;
 use Joomla\Http\Http;
+use Joomla\Uri\Uri;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Pimple\Container as PimpleContainer;
@@ -75,6 +77,52 @@ class HttpDecoratorTest extends TestCase
 
 		$uri = $decorator->getUri('v1/content/articles');
 		$this->assertSame('https://example.com/api/index.php/v1/content/articles', $uri->toString());
+	}
+
+	public static function queryValueProvider(): array
+	{
+		return [
+			'spaces'             => ['body:out of memory'],
+			'ampersand'          => ['body:a&b=c'],
+			'hash'               => ['body:C#1'],
+			'plus'               => ['body:c++'],
+			'percent'            => ['body:100% done'],
+			'encoded characters' => ['body:x%20y%5B'],
+			'square brackets'    => ['body:$a[0]'],
+			'quotes and tags'    => ['body:<b>"it\'s"</b>'],
+			'non-ASCII'          => ['body:Ελληνικά'],
+		];
+	}
+
+	/**
+	 * Any text in a query string value must reach the server as it was given, in a URL which cURL accepts.
+	 */
+	#[DataProvider('queryValueProvider')]
+	public function testGetUriEncodesQueryValues(string $value): void
+	{
+		$uri = $this->decorator->getUri('v1/ats/tickets');
+		$uri->setVar('filter[search]', $value);
+		$uri->setVar('page[limit]', 5);
+
+		// The Joomla HTTP client parses the URL string into a plain Uri object, and sends that as a string.
+		$sent = (string) new Uri($uri->toString());
+
+		$this->assertMatchesRegularExpression('/^[\x21-\x7e]+$/', $sent);
+		$this->assertStringNotContainsString('#', $sent);
+
+		parse_str(explode('?', $sent, 2)[1], $received);
+
+		$this->assertSame(['filter' => ['search' => $value], 'page' => ['limit' => '5']], $received);
+	}
+
+	public function testGetUriKeepsBracketsInQueryKeysReadable(): void
+	{
+		$uri = $this->decorator->getUri('v1/content/articles');
+		$uri->setVar('filter[search]', 'test');
+
+		$this->assertSame(
+			'https://example.com/api/index.php/v1/content/articles?filter[search]=test', $uri->toString()
+		);
 	}
 
 	public function testDefaultHeadersContainAuth(): void

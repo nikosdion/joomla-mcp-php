@@ -252,6 +252,8 @@ final class HttpDecorator implements ClientInterface
 	/**
 	 * Returns an endpoint URI with the provided path appended.
 	 *
+	 * Values set with setVar() are URL-encoded for you. Pass them as they are.
+	 *
 	 * @param   string  $path  The relative API path WITHOUT leading and trailing slashes, WITH leading `/v1`.
 	 *
 	 * @return  Uri
@@ -263,7 +265,7 @@ final class HttpDecorator implements ClientInterface
 		/** @var array $env */
 		$env = $this->container->get('env');
 
-		return new Uri(rtrim($env['JOOMLA_BASE_URL'], '/') . '/api/index.php/' . trim($path, '/'));
+		return new ApiUri(rtrim($env['JOOMLA_BASE_URL'], '/') . '/api/index.php/' . trim($path, '/'));
 	}
 
 	/**
