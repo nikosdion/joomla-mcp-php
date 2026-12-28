@@ -74,7 +74,7 @@ class Tickets
 
 		if ($filterCategory !== null)
 		{
-			$uri->setVar('filter[catid]', $filterCategory);
+			$uri->setVar('filter[category]', $filterCategory);
 		}
 
 		if ($filterStatus !== null)
@@ -84,7 +84,7 @@ class Tickets
 
 		if ($filterUser !== null)
 		{
-			$uri->setVar('filter[created_by]', $filterUser);
+			$uri->setVar('filter[author]', $filterUser);
 		}
 
 		if ($filterPriority !== null)
@@ -94,7 +94,16 @@ class Tickets
 
 		if ($orderBy !== null)
 		{
-			$uri->setVar('list[ordering]', $orderBy);
+			// ATS ignores sort columns it does not know, and its date columns have no "_on" suffix.
+			$uri->setVar(
+				'list[ordering]',
+				match ($orderBy)
+				{
+					'created_on'  => 'created',
+					'modified_on' => 'modified',
+					default       => $orderBy,
+				}
+			);
 		}
 
 		if ($orderDirection !== null)

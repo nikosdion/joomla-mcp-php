@@ -11,6 +11,7 @@ namespace Dionysopoulos\Mcp4Joomla\Tests\Unit\Server\Tickets;
 
 use Dionysopoulos\Mcp4Joomla\Server\Tickets\Tickets;
 use Dionysopoulos\Mcp4Joomla\Tests\Unit\Stubs\TestContainerTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class TicketsTest extends TestCase
@@ -362,5 +363,87 @@ class TicketsTest extends TestCase
 		$result = $this->tickets->deleteTicket(42);
 
 		$this->assertTrue($result);
+	}
+
+	/**
+	 * ATS ignores the filters and sort columns it does not know, so the names we send must be its own.
+	 */
+	public function testListTicketsSendsTheFilterNamesOfATS(): void
+	{
+		$query = $this->captureListQuery(
+			fn() => $this->tickets->listTickets(
+				filterSearch: 'body:out of memory', filterCategory: 13, filterStatus: 'P', filterUser: 42,
+				filterPriority: 5
+			)
+		);
+
+		$this->assertSame(
+			[
+				'filter' => [
+					'search' => 'body:out of memory', 'category' => '13', 'status' => 'P', 'author' => '42',
+					'priority' => '5',
+				],
+			],
+			$query
+		);
+	}
+
+	public static function orderByProvider(): array
+	{
+		return [
+			'created_on'  => ['created_on', 'created'],
+			'modified_on' => ['modified_on', 'modified'],
+			'title'       => ['title', 'title'],
+			'created_by'  => ['created_by', 'created_by'],
+		];
+	}
+
+	#[DataProvider('orderByProvider')]
+	public function testListTicketsSendsTheSortColumnsOfATS(string $orderBy, string $expected): void
+	{
+		$query = $this->captureListQuery(
+			fn() => $this->tickets->listTickets(orderBy: $orderBy, orderDirection: 'ASC')
+		);
+
+		$this->assertSame(['list' => ['ordering' => $expected, 'direction' => 'ASC']], $query);
+	}
+
+	public function testListOpenTicketsSendsTheFilterNamesOfATS(): void
+	{
+		$query = $this->captureListQuery(
+			fn() => $this->tickets->listOpenTickets(filterSearch: 'body:x', filterCategory: 13, filterUser: 42)
+		);
+
+		$this->assertSame(
+			[
+				'filter' => ['search' => 'body:x', 'category' => '13', 'status' => 'O', 'author' => '42'],
+				'list'   => ['ordering' => 'modified', 'direction' => 'DESC'],
+			],
+			$query
+		);
+	}
+
+	/**
+	 * Runs a tool which lists tickets, and returns the query string parameters as Joomla would receive them.
+	 */
+	private function captureListQuery(callable $tool): array
+	{
+		$sent = '';
+
+		$this->mockHttp
+			->expects($this->once())
+			->method('get')
+			->with($this->callback(function ($url) use (&$sent) {
+				$sent = (string) $url;
+
+				return true;
+			}))
+			->willReturn(createJoomlaResponse(200, json_encode(['data' => []])));
+
+		$tool();
+
+		parse_str((string) parse_url($sent, PHP_URL_QUERY), $query);
+
+		return $query;
 	}
 }
