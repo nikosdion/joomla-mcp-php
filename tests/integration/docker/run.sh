@@ -37,6 +37,8 @@ PROVISIONED="${INTEGRATION_DIR}/provisioned.json"
 # Akeeba Ticket System, relative to the common projects root.
 ATS_REPO="j5-akeeba/ats"
 ATS_DIR="${REPO_ROOT}/../../${ATS_REPO}"
+# A nested linked worktree: look next to the main repository.
+[ -d "${ATS_DIR}" ] || ATS_DIR="$(dirname "$(git -C "${REPO_ROOT}" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)")/../../${ATS_REPO}"
 
 cd "${SCRIPT_DIR}"
 

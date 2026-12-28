@@ -54,3 +54,6 @@ composer.phar
 !/tests/integration/inbox/readme.txt
 /tests/integration/provisioned.json
 /tests/integration/remote-results/
+
+# Git worktrees
+/.claude/worktrees/
