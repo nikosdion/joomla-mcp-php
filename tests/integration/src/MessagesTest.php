@@ -37,6 +37,27 @@ final class MessagesTest extends IntegrationTestCase
 		$this->assertSame($message['message'], $found[0]->attributes->message);
 	}
 
+	/**
+	 * Joomla's API saves every change to a message, and to its state, as a new message.
+	 */
+	public function testDoesNotOfferToChangeMessages(): void
+	{
+		$this->assertEqualsCanonicalizing(
+			['messages_list', 'messages_read', 'messages_create', 'messages_delete'],
+			array_values(preg_grep('/^messages_/', array_keys(self::$mcp->listTools())))
+		);
+	}
+
+	public function testDeletesOnlyTheMessage(): void
+	{
+		self::call('messages_create', $this->message(self::$site->adminId));
+		$before = self::listIds('messages_list');
+		$id     = max(array_map('intval', $before));
+
+		$this->assertTrue(self::call('messages_delete', ['id' => $id]));
+		$this->assertEqualsCanonicalizing(array_values(array_diff($before, [(string) $id])), self::listIds('messages_list'));
+	}
+
 	public function testSendsAMessageToSomeoneElse(): void
 	{
 		// We cannot see the messages of others.

@@ -14,7 +14,6 @@ use Dionysopoulos\Mcp4Joomla\Utility\AutoLoggingTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\GetDataFromResponseTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\HandleJoomlaAPIErrorTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\HttpDecorator;
-use Dionysopoulos\Mcp4Joomla\Utility\ReadMergeUpdateTrait;
 use Dionysopoulos\Mcp4Joomla\Utility\VarToLogTrait;
 use PhpMcp\Schema\ToolAnnotations;
 use PhpMcp\Server\Attributes\McpTool;
@@ -31,7 +30,6 @@ class Messages
 	use GetDataFromResponseTrait;
 	use VarToLogTrait;
 	use AutoLoggingTrait;
-	use ReadMergeUpdateTrait;
 
 	#[McpTool(
 		name: 'messages_list',
@@ -135,76 +133,8 @@ class Messages
 	}
 
 	#[McpTool(
-		name: 'messages_update',
-		description: 'Update an existing private message',
-		annotations: new ToolAnnotations(idempotentHint: true)
-	)]
-	public function updateMessage(
-		#[Schema(description: 'The ID of the message to modify')]
-		int $id,
-		#[Schema(description: 'The ID of the Joomla user to send the message to', minimum: 1)]
-		?int $userIdTo = null,
-		#[Schema(description: 'Message subject', minLength: 1, maxLength: 255)]
-		?string $subject = null,
-		#[Schema(description: 'Message body text', minLength: 1)]
-		?string $message = null,
-		#[Schema(
-			description: 'Message state: null=no change, 0=unread, 1=read, -2=trashed',
-			enum: [null, 0, 1, -2]
-		)]
-		?int $state = null
-	)
-	{
-		$this->autologMCPTool();
-
-		$postData = [
-			'user_id_to' => $userIdTo,
-			'subject'    => $subject,
-			'message'    => $message,
-			'state'      => $state,
-		];
-
-		$writableFields = array_keys($postData);
-		$postData = array_filter($postData, fn($v) => $v !== null);
-
-		/** @var HttpDecorator $http */
-		$http = Factory::getContainer()->get('http');
-		$uri  = $http->getUri('v1/messages/' . $id);
-
-		$postData = $this->prepareReadMergeUpdatePayload($http, (string) $uri, 'messages', $postData, $writableFields);
-
-		$response = $http->patch($uri->toString(), json_encode($postData), ['Content-Type' => 'application/json']);
-
-		$this->handlePossibleJoomlaAPIError($response);
-
-		return $this->getDataFromResponse($response, 'messages');
-	}
-
-	#[McpTool(
-		name: 'messages_trash',
-		description: 'Moves a private message to the trash by setting its state to -2',
-		annotations: new ToolAnnotations(destructiveHint: true)
-	)]
-	public function trashMessage(
-		#[Schema(description: 'The ID of the message to trash')]
-		int $id
-	)
-	{
-		$this->autologMCPTool();
-
-		/** @var HttpDecorator $http */
-		$http     = Factory::getContainer()->get('http');
-		$uri      = $http->getUri('v1/messages/' . $id);
-		$response = $http->patch($uri->toString(), json_encode(['state' => -2]), ['Content-Type' => 'application/json']);
-
-		$this->handlePossibleJoomlaAPIError($response);
-
-		return $this->getDataFromResponse($response, 'messages');
-	}
-
-	#[McpTool(
 		name: 'messages_delete',
-		description: 'Permanently deletes a private message. Automatically trashes it first if needed.',
+		description: 'Permanently deletes a private message you have received. The Joomla API cannot move a message to the trash, mark it as read, or change it.',
 		annotations: new ToolAnnotations(destructiveHint: true)
 	)]
 	public function deleteMessage(
@@ -213,8 +143,6 @@ class Messages
 	): bool
 	{
 		$this->autologMCPTool();
-
-		$this->trashMessage($id);
 
 		/** @var HttpDecorator $http */
 		$http     = Factory::getContainer()->get('http');
