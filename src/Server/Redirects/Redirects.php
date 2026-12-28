@@ -101,7 +101,7 @@ class Redirects
 		string $oldUrl,
 		#[Schema(description: 'The new URL to redirect to', minLength: 1)]
 		string $newUrl,
-		#[Schema(description: 'The HTTP status code for the redirect', enum: [301, 302, 303, 307, 308])]
+		#[Schema(description: 'The HTTP status code for the redirect. It only works if Advanced Mode is on in the options of Joomla\'s Redirects component (com_redirect, option "mode"). Otherwise Joomla redirects with 301, and changes this to 301 the first time someone follows the redirect.', enum: [301, 302, 303, 307, 308])]
 		?int $statusCode = 301,
 		#[Schema(
 			description: 'Publish state: 0=unpublished, 1=published, 2=archived, -2=trashed',
@@ -117,7 +117,7 @@ class Redirects
 		$postData = [
 			'old_url'   => $oldUrl,
 			'new_url'   => $newUrl,
-			'referer'   => $statusCode,
+			'header'    => $statusCode,
 			'published' => $published,
 			'comment'   => $comment,
 		];
@@ -147,7 +147,7 @@ class Redirects
 		?string $oldUrl = null,
 		#[Schema(description: 'The new URL to redirect to', minLength: 1)]
 		?string $newUrl = null,
-		#[Schema(description: 'The HTTP status code for the redirect', enum: [null, 301, 302, 303, 307, 308])]
+		#[Schema(description: 'The HTTP status code for the redirect. It only works if Advanced Mode is on in the options of Joomla\'s Redirects component (com_redirect, option "mode"). Otherwise Joomla redirects with 301, and changes this to 301 the first time someone follows the redirect.', enum: [null, 301, 302, 303, 307, 308])]
 		?int $statusCode = null,
 		#[Schema(
 			description: 'Publish state: null=no change, 0=unpublished, 1=published, 2=archived, -2=trashed',
@@ -163,7 +163,7 @@ class Redirects
 		$postData = [
 			'old_url'   => $oldUrl,
 			'new_url'   => $newUrl,
-			'referer'   => $statusCode,
+			'header'    => $statusCode,
 			'published' => $published,
 			'comment'   => $comment,
 		];

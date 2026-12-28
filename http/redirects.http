@@ -9,6 +9,8 @@ Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 
 ### Create redirect
+# A header other than 301 only works if Advanced Mode is on in the options of the Redirects component. Otherwise Joomla uses
+# 301, and changes the header to 301 the first time someone follows the redirect.
 POST {{baseUrl}}/api/index.php/v1/redirects
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
