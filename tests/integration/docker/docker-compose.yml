@@ -1,0 +1,74 @@
+# The throwaway Joomla site the integration tests run against.
+#
+# Do not run this by hand: use ./run.sh, which cleans up, sets everything up, runs the tests and removes everything.
+#
+# The php, web and client images are shared by every Akeeba E2E stack. ../buildfiles/docker/e2e/images.sh builds them,
+# never this file. Nothing here has a fixed name, so that several runs can go on at once on a remote host.
+
+name: mcp4joomla-e2e
+
+x-e2e-labels: &e2e-labels
+  org.akeeba.e2e: "1"
+
+services:
+  db:
+    image: "mysql:${MYSQL_VERSION:-8.4}"
+    labels: *e2e-labels
+    environment:
+      MYSQL_ROOT_PASSWORD: "${DB_ROOT_PASSWORD:-root}"
+      MYSQL_DATABASE: "${DB_NAME:-mcpe2e}"
+      MYSQL_USER: "${DB_USER:-mcpe2e}"
+      MYSQL_PASSWORD: "${DB_PASSWORD:-mcpe2e}"
+    command:
+      - "--sql-mode="
+    # In memory: it is thrown away anyway.
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${DB_ROOT_PASSWORD:-root}"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+
+  # Joomla.
+  php:
+    image: "akeeba-e2e/php:${PHP_VERSION:-8.6}"
+    pull_policy: never
+    labels: *e2e-labels
+    volumes:
+      - ./www:/var/www/html
+      - ./config/php.ini:/usr/local/etc/php/conf.d/zz-e2e.ini:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    image: "akeeba-e2e/web:${APACHE_VERSION:-2.4}"
+    pull_policy: never
+    labels: *e2e-labels
+    ports:
+      # Only to look at a site kept with --keep-containers. The tests use http://web.
+      - "127.0.0.1:${HTTP_PORT:-8170}:80"
+    volumes:
+      - ./www:/var/www/html
+      - ./config/e2e-vhost.conf:/usr/local/apache2/conf/extra/e2e-vhost.conf:ro
+    depends_on:
+      - php
+
+  # Runs PHPUnit, which starts the MCP server. This is what makes "on PHP 8.1" true for the server under test.
+  client:
+    image: "akeeba-e2e/php:${PHP_VERSION:-8.6}"
+    pull_policy: never
+    labels: *e2e-labels
+    entrypoint: ["sleep", "infinity"]
+    # sleep ignores SIGTERM as PID 1, and there is nothing to shut down.
+    stop_signal: SIGKILL
+    working_dir: /app
+    volumes:
+      - ../../../:/app:ro
+    depends_on:
+      - web
+
+networks:
+  default:
+    labels: *e2e-labels

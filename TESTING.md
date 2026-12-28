@@ -1,6 +1,6 @@
 # Testing
 
-MCP4Joomla uses PHPUnit 10.5 with two test suites: **Unit** and **Integration**.
+MCP4Joomla uses PHPUnit 10.5 with two test suites: **Unit** (`phpunit.xml.dist`) and **Integration** (`phpunit-integration.xml`).
 
 ## Requirements
 
@@ -10,13 +10,13 @@ MCP4Joomla uses PHPUnit 10.5 with two test suites: **Unit** and **Integration**.
 ## Running Tests
 
 ```bash
-# Run all tests (unit + integration)
+# Run all tests (unit + integration). "phing test" is the same.
 composer test
 
 # Unit tests only
 composer test:unit
 
-# Integration tests only (requires configuration)
+# Integration tests only (requires Docker)
 composer test:integration
 ```
 
@@ -52,33 +52,4 @@ This lets us set expectations on the mock `Http` while the tool classes use the 
 
 ## Integration Tests
 
-Integration tests run against a real Joomla installation via the Web Services API.
-
-### Setup
-
-1. Copy `tests/integration.config.php.dist` to `tests/integration.config.php`
-2. Fill in your Joomla site URL and API token:
-
-```php
-return [
-    'JOOMLA_BASE_URL' => 'https://your-joomla-site.com',
-    'BEARER_TOKEN'    => 'your-base64-encoded-api-token',
-];
-```
-
-The `integration.config.php` file is gitignored and must not be committed.
-
-### What They Test
-
-- **Articles** — List articles, full CRUD lifecycle with cleanup
-- **Tags** — List tags, full CRUD lifecycle with cleanup
-- **Users** — List users (read-only)
-- **Config** — Read application and component configuration
-
-### Cleanup
-
-Integration tests track the IDs of any resources they create and delete them in `tearDown()`, even if the test fails. Created resources are trashed first (state = -2) then deleted.
-
-### Skipping
-
-If `tests/integration.config.php` does not exist or is incomplete, integration tests are automatically skipped.
+Integration tests create a throwaway Joomla site in Docker, start the real MCP server, and use its tools on that site the way an MCP client does. There is nothing to configure. See [`tests/integration/README.md`](tests/integration/README.md) for what you need, the options, and how to add a test for a new tool or filter.

@@ -1,0 +1,49 @@
+# Integration tests
+
+These tests create a throwaway Joomla site in Docker, start the real MCP server (`mcp4joomla.php server`), and use its tools over standard input and output the way an MCP client does. Joomla is never mocked, and there is no site to configure.
+
+| Service | What it is |
+|---|---|
+| `db` | MySQL, in memory |
+| `php` | PHP-FPM running Joomla |
+| `web` | Apache |
+| `client` | Runs PHPUnit and the MCP server, on the same PHP version as the site. It sees this repository read-only. |
+
+## Requirements
+
+- Docker with the Compose plugin, `composer` and `unzip`.
+- The `akeeba/buildfiles` repository, checked out as `buildfiles` next to this one. It has the shared Docker images, the Joomla download script and the version matrix. Without it the integration tests do not run.
+- For the tests of the ticket tools, the Akeeba Ticket System working copy at `../../j5-akeeba/ats` relative to this repository, and `phing` to build it. Without it those tests are skipped, and say so.
+
+## Running
+
+```bash
+composer test:integration                                      # or tests/integration/docker/run.sh
+tests/integration/docker/run.sh --matrix                       # every version pair
+tests/integration/docker/run.sh --filter 'tags_list'           # some tests only
+tests/integration/docker/run.sh --keep-containers              # leave the site running
+tests/integration/docker/run.sh --down                         # remove a site which was left running
+```
+
+`run.sh --help` lists all options. The script removes everything it made however it ends, unless told to keep it. After a failure it leaves the site's files in `docker/www`; the next run removes them.
+
+The site can run on another machine over SSH, with `--host=HOST` or the `e2e.docker.host` property. See "Remote E2E hosts" in the README of `buildfiles`. There, `e2e.matrix=1` makes every run a full matrix; use `E2E_MATRIX=0` in the environment to try one pair with `--joomla` and `--php`.
+
+## Versions
+
+The matrix is the shared one, `docker/e2e/matrix` in `buildfiles`: the oldest Joomla we support on the oldest PHP, and the newest on the newest. A run without options uses the newest pair. This matters here, because some filters only exist in Joomla 6.
+
+## The tests
+
+| Class | What it tests |
+|---|---|
+| `ServerTest` | The MCP handshake, the tools which are offered, the command line options, errors |
+| `LifecycleTest` | Creating, reading, changing and deleting articles and tags; reading users and configuration |
+| `CoreListsTest` | Every list tool of core Joomla, and every filter each of them offers |
+| `TicketsTest` | Akeeba Ticket System: searching, filtering and sorting |
+
+Joomla silently ignores a filter it does not know, and returns everything. A test which only checks that a filter was sent therefore proves nothing. Each filter is tried on two records: "zebra", which must be found, and "walrus", which must not.
+
+**When you add a list tool or a filter**, add a row to the tables in `CoreListsTest`, or a test to `TicketsTest`. A test fails until you do. If only newer versions of Joomla have the filter, give the row that version: the test is skipped on older ones.
+
+The records come from `Records`, which makes them with our own tools, and from `provision.php`, which makes what our tools cannot.

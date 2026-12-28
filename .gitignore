@@ -36,7 +36,6 @@ composer.phar
 
 ### Secrets
 /http/http-client.private.env.json
-/tests/integration.config.php
 
 ### PHPUnit
 /.phpunit.cache
@@ -47,3 +46,11 @@ composer.phar
 
 # Test run records and PHP notices reports
 /tests/integration/reports/*
+
+# Integration test site
+/tests/integration/docker/.env
+/tests/integration/docker/www/
+/tests/integration/inbox/*
+!/tests/integration/inbox/readme.txt
+/tests/integration/provisioned.json
+/tests/integration/remote-results/

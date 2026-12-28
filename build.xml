@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="joomla-mcp-php" default="test" basedir=".">
+    <target name="test" description="Run the unit and integration test suites">
+        <exec executable="composer" passthru="true" checkreturn="true">
+            <arg value="test"/>
+        </exec>
+    </target>
+</project>
