@@ -57,6 +57,7 @@ and across agentic harnesses (Claude Code, Codex, Qwen Code, Kimi Code, Junie, â
 | [`adding-tools-and-api-pattern.md`](.claude/memory/adding-tools-and-api-pattern.md) | Before you add or change an MCP tool in `src/Server/`, or make a Joomla Web Services API call |
 | [`joomla-api-limits.md`](.claude/memory/joomla-api-limits.md) | Before you change the tools for plugins, private messages, Joomla updates or template styles, or add a tool for something Joomla's API seems to lack |
 | [`paddle-tools.md`](.claude/memory/paddle-tools.md) | Before you change the Paddle tools in `src/Server/Paddle/` or their tests |
+| [`security-audit-triage.md`](.claude/memory/security-audit-triage.md) | Before you report, assess or fix a security finding, or change `readOnlyHint` on a tool |
 | [`code-style.md`](.claude/memory/code-style.md) | Before you write or reformat PHP code in this repository |
 
 ### Recording new memories
