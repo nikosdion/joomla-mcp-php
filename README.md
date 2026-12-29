@@ -116,7 +116,7 @@ The `server` command accepts the following optional arguments:
 | `--non-destructive` / `-r` | Only expose read-only tools (no create, update, or delete). |
 | `--forbidden=SECRET` | Block any write-tool call whose parameters contain `SECRET`. Repeat the option for multiple secrets (e.g. `--forbidden=ghp_abc --forbidden=s3cr3t`). The Joomla API token is always protected automatically; use this option for additional secrets such as GitHub tokens, (S)FTP passwords, or any other value you never want written to your site. |
 
-**Precedence:** `--non-destructive` is applied last, after all other filters. `--tools` overrides `--categories`, which overrides `--no-ats` and `--no-paddle`. If `--tools` is given, only those exact tools are exposed. If `--categories` is given, only tools from those categories are discovered. `--no-ats` excludes the Tickets category from discovery, and `--no-paddle` the Paddle category.
+**Combining options:** a tool is only exposed if every option you use allows it. `--categories` and `--tools` choose what to include. `--no-ats` and `--no-paddle` always leave out the Tickets and Paddle categories, even if `--categories` or `--tools` name them. `--non-destructive` leaves out every tool which can change something.
 
 For example, to start the server with only the Content and Tags categories and debug logging:
 
@@ -156,7 +156,7 @@ php mcp4joomla.php server --categories=Tickets,Paddle --non-destructive
 Some of the tools which change something do more than their name says:
 
 * `paddle_subscriptions_create` and `paddle_subscriptions_update` also change the user groups of the customer.
-* `paddle_payments_create` and `paddle_payments_update` only change the record of the payment, unless `runAutomations` is true. Then they can also activate, extend or end the subscription, unblock the customer's account, and email them.
+* `paddle_payments_create` and `paddle_payments_update` only change the record of the payment, unless `runAutomations` is true. Then they can also activate, extend or end the subscription, unblock the customer's account, record that they agreed to the terms of service, and email them.
 * `paddle_users_passwordreset` returns a password reset link to the LLM. Whoever has it can take over the account.
 
 The Paddle secret, prices, periods and discounts of a product are neither shown nor changed.

@@ -54,7 +54,7 @@ The list, read and statistics tools have `readOnlyHint: true`; no other tool doe
 
 ## Turning the category off
 
-`--no-paddle` follows the precedence of `--no-ats`: `--tools` overrides `--categories`, which overrides both. The code for
+`--no-paddle` works like `--no-ats`: it always wins, even if `--tools` or `--categories` name what it leaves out. The code for
 `--no-ats` in `mcp4joomla.php` is generalised to a list of excluded categories instead of being copied.
 
 ## Documentation

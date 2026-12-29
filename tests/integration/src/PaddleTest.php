@@ -233,16 +233,23 @@ final class PaddleTest extends IntegrationTestCase
 	public function testStatistics(): void
 	{
 		$read = static fn(array $arguments): object => self::call('paddle_statistics_read', $arguments)->data->attributes;
-		$json = static fn(object $statistics): string => json_encode([$statistics->range, $statistics->daily, $statistics->products]);
 
 		$this->assertObjectHasProperty('subscriptions', $read([]));
 
 		$range = ['from' => '2026-01-10', 'to' => '2026-01-10'];
-		$this->assertStringContainsString('2026-01-10', $json($read($range)));
-		$this->assertNotSame(
-			$json($read($range + ['productId' => self::id('zebra', 'product')])),
-			$json($read($range + ['productId' => self::id('walrus', 'product')]))
-		);
+		$zebra = $read($range + ['productId' => self::id('zebra', 'product')]);
+		$other = $read($range + ['productId' => self::id('walrus', 'product')]);
+
+		$this->assertCount(1, $zebra->daily);
+		$this->assertSame('2026-01-10', $zebra->daily[0]->date);
+		$this->assertSame(1, $zebra->daily[0]->payments);
+		$this->assertSame(0, array_sum(array_column($other->daily, 'payments')));
+
+		// The description of the tool says that the rest is about all products.
+		foreach (['periods', 'derived', 'subscriptions', 'products'] as $key)
+		{
+			$this->assertEquals($zebra->{$key}, $other->{$key}, $key);
+		}
 	}
 
 	public function testNeverShowsTheSecretOfAProduct(): void
@@ -343,6 +350,24 @@ final class PaddleTest extends IntegrationTestCase
 
 		$this->assertTrue(self::call('paddle_subscriptions_delete', ['id' => $id]));
 		self::callExpectingError('paddle_subscriptions_read', ['id' => $id]);
+	}
+
+	/**
+	 * What the description of paddle_subscriptions_delete warns about.
+	 */
+	public function testDeletingASubscription(): void
+	{
+		self::callExpectingError('paddle_subscriptions_delete', ['id' => self::id('zebra', 'subscription')]);
+		self::call('paddle_subscriptions_read', ['id' => self::id('zebra', 'subscription')]);
+
+		$userId = self::id('spare', 'user');
+		$this->afterwards('paddle_users_update', ['id' => $userId, 'groups' => [2]]);
+		$id = (int) self::call(
+			'paddle_subscriptions_create', ['userId' => $userId, 'productId' => self::id('zebra', 'product'), 'state' => 'A']
+		)->data->id;
+
+		$this->assertTrue(self::call('paddle_subscriptions_delete', ['id' => $id]));
+		$this->assertContains(3, self::call('paddle_users_read', ['id' => $userId])->data->attributes->groupIds);
 	}
 
 	public function testPaymentLifeCycle(): void

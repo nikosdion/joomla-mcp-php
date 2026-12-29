@@ -303,6 +303,38 @@ final class PaddleToolsTest extends TestCase
 		}
 	}
 
+	/**
+	 * A reply which cannot be used is normally quoted in the error, e.g. when PHP printed a notice before the JSON.
+	 */
+	public function testErrorsDoNotQuoteTheReply(): void
+	{
+		$product = ['type' => 'products', 'id' => '3', 'attributes' => ['title' => 'It', 'paddle_secret' => 'hush']];
+		$replies = [
+			'invalid JSON'           => 'Notice: something ' . json_encode(['data' => $product]),
+			'no data'                => json_encode(['product' => $product]),
+			'expected type'          => json_encode(['data' => ['type' => 'other'] + $product]),
+			'invalid data structure' => json_encode(['data' => 'hush']),
+		];
+
+		$this->mockHttp->method('get')->willReturnCallback(
+			static function () use (&$body) { return createJoomlaResponse(200, $body); }
+		);
+
+		foreach ($replies as $reason => $body)
+		{
+			try
+			{
+				(new Products())->readProduct(3);
+				$this->fail('There was no error: ' . $reason);
+			}
+			catch (\RuntimeException $e)
+			{
+				$this->assertStringContainsString($reason, $e->getMessage());
+				$this->assertStringNotContainsString('hush', (string) $e);
+			}
+		}
+	}
+
 	public function testReportsWhyComPaddleRefused(): void
 	{
 		$this->mockHttp->method('patch')

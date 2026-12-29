@@ -98,7 +98,7 @@ class Payments
 		string $cancellationReason = 'other',
 		#[Schema(description: 'The payment method', enum: ['apple-pay', 'card', 'free', 'paypal', 'wire-transfer', 'bundle', 'unknown'])]
 		string $paymentMethod = 'unknown',
-		#[Schema(description: 'Also do what a real payment does when its state changes: activate, extend, or end the subscription, change the user groups of the customer, unblock their account, and email them. Leave it out unless the user asked for this.')]
+		#[Schema(description: 'Also do what a real payment does when its state changes: activate, extend, or end the subscription, change the user groups of the customer, unblock their account, record that they agreed to the terms of service, and email them. Leave it out unless the user asked for this.')]
 		bool $runAutomations = false,
 		#[Schema(description: 'The ID of the checkout or transaction at Paddle')]
 		?string $checkoutId = null,
@@ -186,13 +186,13 @@ class Payments
 		?string $cancellationReason = null,
 		#[Schema(description: 'The payment method', enum: [null, 'apple-pay', 'card', 'free', 'paypal', 'wire-transfer', 'bundle', 'unknown'])]
 		?string $paymentMethod = null,
-		#[Schema(description: 'Also do what a real payment does when its state changes: activate, extend, or end the subscription, change the user groups of the customer, unblock their account, and email them. Leave it out unless the user asked for this.')]
+		#[Schema(description: 'Also do what a real payment does when its state changes: activate, extend, or end the subscription, change the user groups of the customer, unblock their account, record that they agreed to the terms of service, and email them. Leave it out unless the user asked for this.')]
 		bool $runAutomations = false,
 		#[Schema(description: 'The ID of the checkout or transaction at Paddle')]
 		?string $checkoutId = null,
 		#[Schema(description: 'The URL where the customer can pay')]
 		?string $paymentUrl = null,
-		#[Schema(description: 'When that URL stops working, in UTC, e.g. 2026-01-31 or 2026-01-31 13:00:00. An empty string removes it.')]
+		#[Schema(description: 'When that URL stops working, in UTC, e.g. 2026-01-31 or 2026-01-31 13:00:00. An empty string removes it, or sets a new default date if the payment is new and not free.')]
 		?string $paymentExpires = null,
 		#[Schema(description: 'The URL of the receipt')]
 		?string $receiptUrl = null,

@@ -152,7 +152,7 @@ class Subscriptions
 
 	#[McpTool(
 		name: 'paddle_subscriptions_delete',
-		description: 'Paddle Integration (Akeeba\'s own site only): permanently delete a subscription',
+		description: 'Paddle Integration (Akeeba\'s own site only): permanently delete a subscription. Fails when it has payments. The customer keeps the user groups they got from it; to take these away, change its state to E before you delete it.',
 		annotations: new ToolAnnotations(destructiveHint: true)
 	)]
 	public function deleteSubscription(

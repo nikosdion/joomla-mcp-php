@@ -75,9 +75,12 @@ final class ServerTest extends IntegrationTestCase
 		$this->assertContains('tags_list', $tools);
 		$this->assertSame([], preg_grep('/^(paddle|tickets)_/', $tools));
 
-		$tools = $offered('--no-paddle', '--categories=Tags,Paddle');
-		$this->assertContains('tags_list', $tools);
-		$this->assertSame([], preg_grep('/^paddle_/', $tools));
+		foreach (['--categories=Tags,Paddle', '--tools=tags_list,paddle_products_list'] as $option)
+		{
+			$tools = $offered('--no-paddle', $option);
+			$this->assertContains('tags_list', $tools);
+			$this->assertSame([], preg_grep('/^paddle_/', $tools), $option);
+		}
 	}
 
 	public function testNonDestructiveOption(): void

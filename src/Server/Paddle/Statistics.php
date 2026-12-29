@@ -35,7 +35,7 @@ class Statistics
 		?string $from = null,
 		#[Schema(description: 'The last day of the range in UTC, as YYYY-MM-DD. The default is today. The range can be up to 731 days long.', pattern: '^\\d{4}-\\d{2}-\\d{2}$')]
 		?string $to = null,
-		#[Schema(description: 'Only count the sales of the product with this ID', minimum: 1)]
+		#[Schema(description: 'Only count the sales of the product with this ID in the daily figures. Everything else in the reply is still about all products.', minimum: 1)]
 		?int $productId = null
 	)
 	{

@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Dionysopoulos\Mcp4Joomla\Utility;
 
 use Dionysopoulos\Mcp4Joomla\Container\Factory;
+use Joomla\Http\Response;
 
 /**
  * Requests to the API of Paddle Integration (com_paddle), the component which sells subscriptions on Akeeba's own site.
@@ -48,7 +49,7 @@ trait PaddleRequestTrait
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, $type);
+		return $this->paddleData($response, $type);
 	}
 
 	/**
@@ -95,7 +96,29 @@ trait PaddleRequestTrait
 
 		$this->handlePossibleJoomlaAPIError($response);
 
-		return $this->getDataFromResponse($response, $type);
+		return $this->paddleData($response, $type);
+	}
+
+	/**
+	 * Gets the data out of a reply. Errors do not quote the reply: that of a product has its Paddle secret.
+	 *
+	 * @param   Response  $response  The reply.
+	 * @param   string    $type      The type of the records in the reply.
+	 *
+	 * @return  mixed
+	 */
+	private function paddleData(Response $response, string $type): mixed
+	{
+		try
+		{
+			return $this->getDataFromResponse($response, $type);
+		}
+		catch (\RuntimeException $e)
+		{
+			throw new \RuntimeException(
+				str_replace((string) $response->getBody(), '(the reply is only in the debug log)', $e->getMessage()), $e->getCode()
+			);
+		}
 	}
 
 	private function paddleDelete(string $path): bool
