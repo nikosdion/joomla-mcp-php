@@ -33,6 +33,8 @@ Unit tests use mocked HTTP clients and do not require a Joomla installation. The
 - **Container** — `EnvironmentProvider` validation, `Factory` singleton management
 - **Tool classes** — `Articles` and `Tags` CRUD operations with mocked HTTP responses
 
+The tests of the Paddle tools are skipped unless you turn them on. See [below](#tests-of-the-paddle-tools).
+
 ### Test Helpers
 
 - **`tests/bootstrap.php`** — Autoloading and the `createJoomlaResponse()` helper function
@@ -53,3 +55,9 @@ This lets us set expectations on the mock `Http` while the tool classes use the 
 ## Integration Tests
 
 Integration tests create a throwaway Joomla site in Docker, start the real MCP server, and use its tools on that site the way an MCP client does. There is nothing to configure. See [`tests/integration/README.md`](tests/integration/README.md) for what you need, the options, and how to add a test for a new tool or filter.
+
+## Tests of the Paddle Tools
+
+The tools of the `Paddle` category are for `com_paddle`, which only exists on Akeeba's own site. Their unit and integration tests are off by default, and are reported as skipped.
+
+To turn both on, set `E2E_PADDLE=1` in `tests/integration/docker/.env`. If there is no such file, copy `env.dist` next to it. The integration tests then build and install `com_paddle` from its working copy, `../../j5-akeeba/paddle` relative to this repository, and stop with an error if it is not there.

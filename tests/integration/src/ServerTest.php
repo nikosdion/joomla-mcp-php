@@ -53,6 +53,33 @@ final class ServerTest extends IntegrationTestCase
 		$this->assertSame([], preg_grep('/^tickets_/', $tools));
 	}
 
+	public function testNoPaddleOption(): void
+	{
+		// The Paddle tools need no com_paddle until they are used.
+		$offered = static function (string ...$options): array {
+			$server = self::startServer($options);
+			$tools  = array_keys($server->listTools());
+			$server->close();
+
+			return $tools;
+		};
+
+		$this->assertContains('paddle_products_list', $offered('--categories=Paddle'));
+
+		$tools = $offered('--no-paddle');
+		$this->assertContains('tags_list', $tools);
+		$this->assertContains('tickets_tickets_list', $tools);
+		$this->assertSame([], preg_grep('/^paddle_/', $tools));
+
+		$tools = $offered('--no-paddle', '--no-ats');
+		$this->assertContains('tags_list', $tools);
+		$this->assertSame([], preg_grep('/^(paddle|tickets)_/', $tools));
+
+		$tools = $offered('--no-paddle', '--categories=Tags,Paddle');
+		$this->assertContains('tags_list', $tools);
+		$this->assertSame([], preg_grep('/^paddle_/', $tools));
+	}
+
 	public function testNonDestructiveOption(): void
 	{
 		$server = self::startServer(['--non-destructive']);

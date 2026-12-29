@@ -370,3 +370,11 @@ Depends on the **Web Services - Joomlaupdate** plugin.
   * `joomlaupdate_healthcheck` Check if the Joomla update system is healthy.
   * `joomlaupdate_getupdate` Get available Joomla update information.
   * `joomlaupdate_install` Update Joomla. It does everything after getting the available update, and extracts the files.
+
+## Paddle Integration
+
+API requests to the `com_paddle` component. **This component only exists on Akeeba's own site.**
+
+Depends on the **Web Services - Paddle** plugin.
+
+* `paddle.http` Implemented by the classes in `Server\Paddle`: products, bundles, subscriptions, payments, emails, statistics, users, and notes about users.

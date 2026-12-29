@@ -22,7 +22,7 @@ php mcp4joomla.php server --debug
 php mcp4joomla.php server --log=/path/to/file.log
 ```
 
-Tests use PHPUnit with two suites, Unit (mocked HTTP clients, no Joomla needed) and Integration (creates a throwaway Joomla site in Docker, see `tests/integration/README.md`): `composer test` runs both, `composer test:unit` and `composer test:integration` run one. These record what ran and its results in `tests/integration/reports/`; raw `phpunit` calls do not. See `TESTING.md`. A new list tool or filter needs a row in `tests/integration/src/CoreListsTest.php`, a new create tool one in `CreateToolsTest.php`. There are no linters or CI pipelines configured.
+Tests use PHPUnit with two suites, Unit (mocked HTTP clients, no Joomla needed) and Integration (creates a throwaway Joomla site in Docker, see `tests/integration/README.md`): `composer test` runs both, `composer test:unit` and `composer test:integration` run one. These record what ran and its results in `tests/integration/reports/`; raw `phpunit` calls do not. See `TESTING.md`. A new list tool or filter needs a row in `tests/integration/src/CoreListsTest.php`, a new create tool one in `CreateToolsTest.php`. The tests of the Paddle tools are skipped unless `E2E_PADDLE=1` in `tests/integration/docker/.env`; turn it on when you change these tools. There are no linters or CI pipelines configured.
 
 ## Required Environment Variables
 
@@ -56,6 +56,7 @@ and across agentic harnesses (Claude Code, Codex, Qwen Code, Kimi Code, Junie, â
 | [`architecture-and-di.md`](.claude/memory/architecture-and-di.md) | Before you change the entry point, the DI container/service providers, or the utility traits in `src/Utility/` |
 | [`adding-tools-and-api-pattern.md`](.claude/memory/adding-tools-and-api-pattern.md) | Before you add or change an MCP tool in `src/Server/`, or make a Joomla Web Services API call |
 | [`joomla-api-limits.md`](.claude/memory/joomla-api-limits.md) | Before you change the tools for plugins, private messages, Joomla updates or template styles, or add a tool for something Joomla's API seems to lack |
+| [`paddle-tools.md`](.claude/memory/paddle-tools.md) | Before you change the Paddle tools in `src/Server/Paddle/` or their tests |
 | [`code-style.md`](.claude/memory/code-style.md) | Before you write or reformat PHP code in this repository |
 
 ### Recording new memories

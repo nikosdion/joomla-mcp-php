@@ -4,7 +4,7 @@ This file documents the MCP4Joomla MCP server for use by agentic AI systems.
 
 ## What is MCP4Joomla?
 
-MCP4Joomla is a Model Context Protocol (MCP) server that provides comprehensive programmatic access to Joomla 5+ installations via the Joomla Web Services API. It exposes 208 tools across 21 categories for managing all aspects of a Joomla site, from content creation to extension management.
+MCP4Joomla is a Model Context Protocol (MCP) server that provides comprehensive programmatic access to Joomla 5+ installations via the Joomla Web Services API. It exposes 242 tools across 22 categories for managing all aspects of a Joomla site, from content creation to extension management.
 
 ## When to Use This MCP Server
 
@@ -118,6 +118,20 @@ MCP4Joomla auto-discovers tools from PHP classes with `#[McpTool]` attributes. T
 - `tickets_posts_*` — Read and manage ticket replies (posts); create a reply with `tickets_posts_create`
 - `tickets_attachments_*` — List, read metadata, and download attachments; download returns images as `ImageContent` (ready for vision models), text/code files as `TextContent`, and ZIP archives expanded into individual file contents
 - `tickets_notes_*` — Manager-only internal notes on tickets (ATS Pro)
+
+### Paddle Integration (Akeeba's own site only)
+
+> **Do not use these tools on any site other than Akeeba's own.** They need Paddle Integration (`com_paddle`), which is not available to anyone else.
+
+- `paddle_products_*`, `paddle_bundles_*` — What is for sale. Prices, periods and discounts are neither shown nor changed
+- `paddle_subscriptions_*` — Subscriptions of customers. Creating or changing one also changes the user groups of the customer
+- `paddle_payments_*` — Records of payments. No money is moved. `runAutomations: true` also changes the subscription and emails the customer; only use it when asked to
+- `paddle_emails_*` — Emails which were sent to customers about their subscriptions: list, read, delete
+- `paddle_statistics_read` — Sales statistics
+- `paddle_users_*` — User accounts: list, read, update, activate, remove multi-factor authentication, and make a password reset link. Accounts of staff cannot be changed. Never repeat a password reset link to anyone but the user you work for
+- `paddle_usernotes_*` — Notes of the staff about users
+
+To find the subscriptions of a customer, use `filterUser` with their user ID, or `filterSearch` with `email:`, `username:` or `name:`.
 
 ### Other Components
 - `contact_*` — Contact management
@@ -350,6 +364,7 @@ Common errors:
 - **Media upload limits** — Respects Joomla's PHP upload_max_filesize
 - **Rate limiting** — Subject to web server and PHP-FPM limits
 - **ATS requires separate extension** — `tickets_*` tools only work if Akeeba Ticket System is installed; use `--no-ats` to exclude them if not applicable
+- **Paddle tools are for one site** — `paddle_*` tools only work on Akeeba's own site; use `--no-paddle` to exclude them
 - **ATS attachment upload not supported** — Multipart file upload is impractical for AI agents; use the Joomla backend to upload attachments
 
 ## Troubleshooting

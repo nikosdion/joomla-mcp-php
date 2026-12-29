@@ -8,8 +8,8 @@
 /**
  * Prepares the throwaway site for the integration tests. docker/run.sh runs this inside the site's php container.
  *
- * It only makes what our own tools cannot: an API token, a user registered in the past, ticket categories, and the kinds
- * of records listed below. The tests create everything else through the MCP server.
+ * It only makes what our own tools cannot: an API token, a user registered in the past, ticket categories, records of
+ * Paddle Integration, and the kinds of records listed below. The tests create everything else through the MCP server.
  *
  * Prints what the tests need to know as JSON. That includes the API token, so the output goes to a file, never to a log.
  */
@@ -311,6 +311,111 @@ if ($ats !== null)
 	$db->updateObject('#__extensions', $extension, ['type', 'element']);
 }
 
+// ---- Paddle Integration: a zebra and a walrus of everything, which differ in everything, and customers to be changed.
+$paddle = !ComponentHelper::isInstalled('com_paddle') ? null : [];
+
+if ($paddle !== null)
+{
+	$insert = static function (string $table, array $data) use ($db): int {
+		$row = (object) $data;
+		$db->insertObject($table, $row, 'id');
+
+		return (int) $row->id;
+	};
+
+	// name => [name, group, blocked, activation code, registered on, last visit on]
+	$users = [
+		'zebra'   => ['Zebra Customer', 3, 0, '', '2025-01-10 10:00:00', '2025-06-10 10:00:00'],
+		'walrus'  => ['Walrus Customer', 2, 1, 'walruscode', '2024-01-10 10:00:00', '2024-06-10 10:00:00'],
+		'spare'   => ['Spare Customer', 2, 0, '', '2023-01-10 10:00:00', '2023-06-10 10:00:00'],
+		'dormant' => ['Dormant Customer', 2, 1, 'dormantcode', '2023-01-10 10:00:00', '2023-06-10 10:00:00'],
+	];
+
+	foreach ($users as $key => [$name, $group, $blocked, $activation, $registered, $visited])
+	{
+		$user    = new User();
+		$details = [
+			'name' => $name, 'username' => 'paddle-' . $key, 'email' => 'paddle-' . $key . '@example.test',
+			'password' => 'End2End-Test-Passw0rd', 'groups' => [$group],
+		];
+		$user->bind($details);
+
+		if (!$user->save())
+		{
+			throw new RuntimeException('Could not create the Paddle customer: ' . $user->getError());
+		}
+
+		$paddle[$key] = ['user' => (int) $user->id];
+		$row          = (object) [
+			'id' => (int) $user->id, 'block' => $blocked, 'activation' => $activation, 'registerDate' => $registered,
+			'lastvisitDate' => $visited,
+		];
+		$db->updateObject('#__users', $row, 'id');
+	}
+
+	foreach (['zebra', 'dormant'] as $key)
+	{
+		$insert('#__user_mfa', [
+			'user_id' => $paddle[$key]['user'], 'title' => 'Test', 'method' => 'totp', 'default' => 1, 'options' => '{}',
+			'created_on' => '2025-01-11 10:00:00',
+		]);
+	}
+
+	// name => [product, bundle, subscription, payment, email]
+	$rows = [
+		'zebra'  => [
+			[
+				'title' => 'Zebra & Ελληνικά #1 a+b', 'slug' => 'zebra', 'image' => 'z.png', 'description' => 'striped',
+				'product_url' => 'https://www.example.test/zebra', 'paddle_product_id' => 'zebra1', 'usergroups' => '3',
+				'paddle_secret' => 'zebra-secret', 'price' => 50, 'period' => 'P6M', 'renewal' => 40, 'access' => 1,
+				'enabled' => 1, 'ordering' => 1,
+			],
+			['title' => 'Zebra Bundle', 'slug' => 'zebra', 'image' => '', 'description' => 'striped', 'enabled' => 1, 'ordering' => 1],
+			['state' => 'A', 'created_on' => '2026-01-10 10:00:00', 'suspends_on' => '2027-01-10 10:00:00', 'notes' => 'striped sub'],
+			[
+				'state' => 'C', 'notes' => 'striped payment', 'checkout_id' => 'zebra-checkout', 'payment_method' => 'card',
+				'net_amount' => 50, 'tax_percent' => 24, 'tax_amount' => 12, 'gross_amount' => 62, 'coupon' => 'ZEBRA10',
+				'ip' => '192.0.2.10', 'country' => 'GR', 'created' => '2026-01-10 10:00:00', 'paid' => '2026-01-10 11:00:00',
+			],
+			['key' => 'com_paddle.renew', 'created' => '2026-01-10 10:00:00', 'subject' => 'Striped subject', 'body' => 'striped body'],
+		],
+		'walrus' => [
+			[
+				'title' => 'Walrus Ελλ 1 a b', 'slug' => 'walrus', 'image' => '', 'description' => 'tusks',
+				'paddle_product_id' => 'walrus1', 'usergroups' => '4', 'access' => 2, 'enabled' => 0, 'ordering' => 2,
+			],
+			['title' => 'Walrus Bundle', 'slug' => 'walrus', 'image' => '', 'description' => 'tusks', 'enabled' => 0, 'ordering' => 2],
+			['state' => 'E', 'created_on' => '2024-01-10 10:00:00', 'suspends_on' => '2025-01-10 10:00:00', 'notes' => 'tusks sub'],
+			[
+				'state' => 'N', 'notes' => 'tusks payment', 'checkout_id' => 'walrus-checkout', 'payment_method' => 'paypal',
+				'net_amount' => 25, 'gross_amount' => 25, 'coupon' => 'WALRUS', 'ip' => '198.51.100.7', 'country' => 'DE',
+				'created' => '2024-01-10 10:00:00',
+			],
+			['key' => 'com_paddle.expired', 'created' => '2024-01-10 10:00:00', 'subject' => 'Tusks subject', 'body' => 'tusks body'],
+		],
+	];
+
+	foreach ($rows as $key => [$product, $bundle, $subscription, $payment, $email])
+	{
+		$ids                 = $paddle[$key];
+		$ids['product']      = $insert('#__paddle_products', $product);
+		$ids['bundle']       = $insert('#__paddle_bundles', $bundle + ['products' => (string) $ids['product']]);
+		$ids['subscription'] = $insert(
+			'#__paddle_subscriptions', $subscription + ['user_id' => $ids['user'], 'product_id' => $ids['product']]
+		);
+		$ids['payment']      = $insert('#__paddle_payments', $payment + ['subscription_id' => $ids['subscription']]);
+		$ids['email']        = $insert('#__paddle_emails', $email + [
+			'subscription_id' => $ids['subscription'], 'email' => 'paddle-' . $key . '@example.test',
+		]);
+		$paddle[$key]        = $ids;
+	}
+
+	$paddle['spare']['email'] = $insert('#__paddle_emails', [
+		'subscription_id' => $paddle['zebra']['subscription'], 'key' => 'com_paddle.spare', 'created' => '2020-01-10 10:00:00',
+		'email' => 'spare@example.test', 'subject' => 'Spare', 'body' => 'spare',
+	]);
+}
+
 echo json_encode([
 	'url'           => 'http://web',
 	'token'         => $token,
@@ -320,4 +425,5 @@ echo json_encode([
 	'lockedId'      => (int) $locked->id,
 	'records'       => $records,
 	'atsCategories' => $ats,
+	'paddle'        => $paddle,
 ], JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);

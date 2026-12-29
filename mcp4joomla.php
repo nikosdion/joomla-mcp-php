@@ -292,7 +292,7 @@ if (isset($argv[1]) && $argv[1] === 'list-tools')
 			continue;
 		}
 
-		echo $category . "\n";
+		echo $category . ($category === 'Paddle' ? " (only for Akeeba's own site)" : '') . "\n";
 
 		foreach ($toolNames as $name)
 		{
@@ -364,7 +364,7 @@ try
 		$log->info("Secret leak prevention: {$forbiddenCount} additional forbidden secret(s) configured via --forbidden.");
 	}
 
-	// Determine scan directories based on --categories and --no-ats flags.
+	// Determine scan directories based on the --categories, --no-ats and --no-paddle flags.
 	$scanDirs    = ['src/Server'];
 	$serverDir   = __DIR__ . '/src/Server';
 	$allCatDirs  = array_filter(
@@ -373,7 +373,10 @@ try
 	);
 
 	$categoriesParam = $input->categories;
-	$noAts           = $input->noAts;
+	$excluded        = array_keys(array_filter([
+		'tickets' => $input->noAts,
+		'paddle'  => $input->noPaddle,
+	]));
 
 	if ($categoriesParam !== null)
 	{
@@ -409,29 +412,17 @@ try
 		}
 	}
 
-	if ($noAts)
+	if (!empty($excluded))
 	{
 		if ($scanDirs === ['src/Server'])
 		{
-			// Expand to all individual dirs minus Tickets.
-			$scanDirs = [];
+			$scanDirs = array_map(fn($dir) => "src/Server/$dir", $allCatDirs);
+		}
 
-			foreach ($allCatDirs as $dir)
-			{
-				if (strtolower($dir) !== 'tickets')
-				{
-					$scanDirs[] = "src/Server/$dir";
-				}
-			}
-		}
-		else
-		{
-			// Remove Tickets from the list (case-insensitive).
-			$scanDirs = array_values(array_filter(
-				$scanDirs,
-				fn($d) => strtolower(basename($d)) !== 'tickets'
-			));
-		}
+		$scanDirs = array_values(array_filter(
+			$scanDirs,
+			fn($dir) => !in_array(strtolower(basename($dir)), $excluded, true)
+		));
 	}
 
 	$server = Server::make()
@@ -458,6 +449,7 @@ Tool categories and when to search for them:
 - Modules: site and administrator modules (modules_site_*, modules_admin_*). Use for managing sidebar widgets, footers, and other module positions.
 - Newsfeeds: newsfeeds and newsfeed categories (newsfeeds_*, newsfeeds_categories_*). Use for managing RSS/Atom feed aggregation.
 - Tickets: Akeeba Ticket System support tickets, posts, attachments, and manager notes (tickets_*). Use for managing ATS support tickets, reading ticket conversations, and inspecting attachments. Attachment and manager-note tools require ATS Pro.
+- Paddle: products, bundles, subscriptions, payments, emails, sales statistics, customers and notes about them (paddle_*). ONLY for Akeeba's own site: it needs Paddle Integration (com_paddle), which is not available to anyone else. Do not use these tools on any other site.
 - Plugins: Joomla plugins (plugins_*). Use for listing or reading plugins, and for changing their state, order and access level. The Joomla API cannot read or change their options.
 - Privacy: privacy requests and consents (privacy_requests_*, privacy_consents_*). Use for GDPR privacy management.
 - Redirects: URL redirects (redirects_*). Use for managing 301/302 URL redirects.

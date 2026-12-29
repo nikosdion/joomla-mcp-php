@@ -1,0 +1,296 @@
+### Paddle Integration — REST API (Joomla API application)
+###
+### com_paddle only exists on Akeeba's own site. These requests fail on every other site.
+###
+### All endpoints require the API token of a Super User. The numbers are examples.
+
+# ============================================================
+# PRODUCTS
+# ============================================================
+
+### List products
+GET {{baseUrl}}/api/index.php/v1/paddle/products?search=backup&enabled=1&access=1&list[ordering]=title&list[direction]=asc&page[limit]=20&page[offset]=0
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json
+
+### Read a product
+# The reply has the Paddle secret. The MCP server removes it.
+GET {{baseUrl}}/api/index.php/v1/paddle/products/1
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json
+
+### Create a product
+POST {{baseUrl}}/api/index.php/v1/paddle/products
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json
+Content-Type: application/json
+
+{
+  "title": "Example",
+  "slug": "example",
+  "image": "",
+  "access": 1,
+  "enabled": 1
+}
+
+### Change a product
+PATCH {{baseUrl}}/api/index.php/v1/paddle/products/1
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json
+Content-Type: application/json
+
+{
+  "usergroups": [2, 9]
+}
+
+### Delete a product
+# Fails when there are subscriptions to it.
+DELETE {{baseUrl}}/api/index.php/v1/paddle/products/1
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json
+
+# ============================================================
+# BUNDLES
+# ============================================================
+
+### List bundles
+GET {{baseUrl}}/api/index.php/v1/paddle/bundles?search=backup&enabled=1&list[ordering]=title&list[direction]=asc
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json
+
+### Read a bundle
+GET {{baseUrl}}/api/index.php/v1/paddle/bundles/1
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json
+
+### Create a bundle
+POST {{baseUrl}}/api/index.php/v1/paddle/bundles
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json
+Content-Type: application/json
+
+{
+  "title": "Example",
+  "slug": "example",
+  "image": "",
+  "products": [1, 2],
+  "enabled": 1
+}
+
+### Change a bundle
+PATCH {{baseUrl}}/api/index.php/v1/paddle/bundles/1
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json
+Content-Type: application/json
+
+{
+  "enabled": 0
+}
+
+### Delete a bundle
+DELETE {{baseUrl}}/api/index.php/v1/paddle/bundles/1
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json
+
+# ============================================================
+# SUBSCRIPTIONS
+# ============================================================
+
+### List subscriptions
+GET {{baseUrl}}/api/index.php/v1/paddle/subscriptions?user_id=42&product_id=1&state=A&since=2026-01-01&until=2027-01-01&list[ordering]=suspends_on&list[direction]=desc
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json
+
+### Read a subscription
+GET {{baseUrl}}/api/index.php/v1/paddle/subscriptions/1
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json
+
+### Create a subscription
+# Also changes the user groups of the customer.
+POST {{baseUrl}}/api/index.php/v1/paddle/subscriptions
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json
+Content-Type: application/json
+
+{
+  "user_id": 42,
+  "product_id": 1,
+  "state": "N"
+}
+
+### Change a subscription
+# Also changes the user groups of the customer.
+PATCH {{baseUrl}}/api/index.php/v1/paddle/subscriptions/1
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json
+Content-Type: application/json
+
+{
+  "state": "A",
+  "suspends_on": "2027-01-01 00:00:00"
+}
+
+### Delete a subscription
+DELETE {{baseUrl}}/api/index.php/v1/paddle/subscriptions/1
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json
+
+# ============================================================
+# PAYMENTS
+# ============================================================
+
+### List payments
+GET {{baseUrl}}/api/index.php/v1/paddle/payments?search=email:user@example.com&state=C&created_after=2026-01-01&created_before=2026-12-31&paid_after=2026-01-01&paid_before=2026-12-31
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json
+
+### Read a payment
+GET {{baseUrl}}/api/index.php/v1/paddle/payments/1
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json
+
+### Create a payment
+POST {{baseUrl}}/api/index.php/v1/paddle/payments
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json
+Content-Type: application/json
+
+{
+  "subscription_id": 1,
+  "state": "N",
+  "cancellation_reason": "other",
+  "payment_method": "unknown"
+}
+
+### Change a payment
+# With "_runAutomations": 1 this also changes the subscription and can email the customer.
+PATCH {{baseUrl}}/api/index.php/v1/paddle/payments/1
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json
+Content-Type: application/json
+
+{
+  "state": "C",
+  "_runAutomations": 0
+}
+
+### Delete a payment
+DELETE {{baseUrl}}/api/index.php/v1/paddle/payments/1
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json
+
+# ============================================================
+# EMAILS
+# ============================================================
+
+### List emails
+# The dates are in the time zone of the token's user.
+GET {{baseUrl}}/api/index.php/v1/paddle/emails?search=subject:renew&key=com_paddle.renew&subscription_id=1&created_after=2026-01-01T00:00&created_before=2026-12-31T00:00
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json
+
+### Read an email
+GET {{baseUrl}}/api/index.php/v1/paddle/emails/1
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json
+
+### Delete an email
+DELETE {{baseUrl}}/api/index.php/v1/paddle/emails/1
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json
+
+# ============================================================
+# STATISTICS
+# ============================================================
+
+### Read the statistics
+GET {{baseUrl}}/api/index.php/v1/paddle/statistics?from=2026-01-01&to=2026-01-31&product_id=1
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json
+
+# ============================================================
+# USERS
+# ============================================================
+
+### List users
+# state: 1 = blocked. active: 0 = activated.
+GET {{baseUrl}}/api/index.php/v1/paddle/users?search=example&state=0&active=0&mfa=1&group_id=2&registered_after=2026-01-01%2000:00:00&page[limit]=20
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json
+
+### Read a user
+GET {{baseUrl}}/api/index.php/v1/paddle/users/42
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json
+
+### Change a user
+PATCH {{baseUrl}}/api/index.php/v1/paddle/users/42
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json
+Content-Type: application/json
+
+{
+  "name": "New Name",
+  "country": "GR"
+}
+
+### Activate a user
+POST {{baseUrl}}/api/index.php/v1/paddle/users/42/activate
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json
+Content-Type: application/json
+
+{}
+
+### Make a password reset link
+# Whoever has the link can take over the account.
+POST {{baseUrl}}/api/index.php/v1/paddle/users/42/passwordreset
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json
+Content-Type: application/json
+
+{}
+
+### Remove multi-factor authentication
+POST {{baseUrl}}/api/index.php/v1/paddle/users/42/mfareset
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json
+Content-Type: application/json
+
+{}
+
+# ============================================================
+# NOTES ABOUT USERS
+# ============================================================
+
+### List the notes about a user
+GET {{baseUrl}}/api/index.php/v1/paddle/users/42/notes
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json
+
+### Add a note about a user
+POST {{baseUrl}}/api/index.php/v1/paddle/users/42/notes
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json
+Content-Type: application/json
+
+{
+  "subject": "Subject",
+  "body": "<p>Text</p>"
+}
+
+### Change a note
+PATCH {{baseUrl}}/api/index.php/v1/paddle/usernotes/1
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json
+Content-Type: application/json
+
+{
+  "subject": "New subject"
+}
+
+### Delete a note
+DELETE {{baseUrl}}/api/index.php/v1/paddle/usernotes/1
+Authorization: Bearer {{token}}
+Accept: application/vnd.api+json

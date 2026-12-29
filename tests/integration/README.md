@@ -14,6 +14,7 @@ These tests create a throwaway Joomla site in Docker, start the real MCP server 
 - Docker with the Compose plugin, `composer` and `unzip`.
 - The `akeeba/buildfiles` repository, checked out as `buildfiles` next to this one. It has the shared Docker images, the Joomla download script and the version matrix. Without it the integration tests do not run.
 - For the tests of the ticket tools, the Akeeba Ticket System working copy at `../../j5-akeeba/ats` relative to this repository, and `phing` to build it. Without it those tests are skipped, and say so.
+- For the tests of the Paddle tools, `E2E_PADDLE=1` in `docker/.env` and the `com_paddle` working copy at `../../j5-akeeba/paddle` relative to this repository, with what it needs to be built. They are off by default: this component only exists on Akeeba's own site.
 
 ## Running
 
@@ -52,12 +53,13 @@ The matrix is the shared one, `docker/e2e/matrix` in `buildfiles`: the oldest Jo
 | `MessagesTest` | Sending and deleting private messages, and what Joomla refuses |
 | `LanguageOverridesTest` | Changing the administrator's language overrides, reading the site's |
 | `TicketsTest` | Akeeba Ticket System: searching, filtering and sorting |
+| `PaddleTest` | Paddle Integration, only with `E2E_PADDLE=1`: every filter and sort column, creating, changing and deleting every kind of record, and which tools are read-only |
 
 The test which installs a Joomla update is skipped on the newest version, as there is nothing to install. To run it, start from the version before that, e.g. `E2E_MATRIX=0 tests/integration/docker/run.sh --joomla=6.2.1 --filter JoomlaUpdateTest`. Do this whenever you change `JoomlaUpdate.php`.
 
 Joomla silently ignores a filter it does not know, and returns everything. A test which only checks that a filter was sent therefore proves nothing. Each filter is tried on two records: "zebra", which must be found, and "walrus", which must not.
 
-**When you add a list tool or a filter**, add a row to the tables in `CoreListsTest`, or a test to `TicketsTest`. A test fails until you do. If only newer versions of Joomla have the filter, give the row that version: the test is skipped on older ones.
+**When you add a list tool or a filter**, add a row to the tables in `CoreListsTest`, or a test to `TicketsTest` or `PaddleTest`. A test fails until you do. If only newer versions of Joomla have the filter, give the row that version: the test is skipped on older ones.
 
 **When you add a create tool**, add a row to `CreateToolsTest::requiredArguments()`. A test fails until you do.
 

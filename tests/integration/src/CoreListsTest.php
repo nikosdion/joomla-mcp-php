@@ -219,8 +219,8 @@ final class CoreListsTest extends IntegrationTestCase
 
 		foreach (self::$mcp->listTools() as $name => $tool)
 		{
-			// TicketsTest has those.
-			if (str_starts_with($name, 'tickets_') || !preg_match('/_(list|search)$/', $name))
+			// TicketsTest and PaddleTest have those.
+			if (preg_match('/^(tickets|paddle)_/', $name) || !preg_match('/_(list|search)$/', $name))
 			{
 				continue;
 			}

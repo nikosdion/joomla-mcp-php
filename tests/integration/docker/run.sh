@@ -5,7 +5,8 @@
 # What it does, in order:
 #   1. Remove whatever an earlier run left behind.
 #   2. Get the requested Joomla version (from ../inbox/, or by downloading it) and install it.
-#   3. Build Akeeba Ticket System from its working copy, if there is one, and install it.
+#   3. Build Akeeba Ticket System from its working copy, if there is one, and install it. Do the same with Paddle
+#      Integration, if E2E_PADDLE=1 in .env.
 #   4. Provision an API token and the records our own tools cannot create.
 #   5. Run PHPUnit, in a container with the same PHP version as the site.
 #   6. Remove everything.
@@ -17,7 +18,7 @@
 #       --parallel=N       With --matrix on a remote host: run up to N pairs at the same time
 #   -f, --filter=NAME      Passed to PHPUnit as --filter
 #       --no-ats           Do not build or install Akeeba Ticket System; its tests are skipped
-#       --skip-build       Install the newest ATS package already in its release folder instead of building one
+#       --skip-build       Install the newest packages already in the release folders instead of building them
 #       --keep-containers  Leave the site running after the tests
 #       --no-tests         Create the site, leave it running, and do not run the tests
 #       --down             Remove a site which was left running
@@ -34,11 +35,19 @@ REPO_ROOT="$(cd "${INTEGRATION_DIR}/../.." && pwd)"
 INBOX_DIR="${INTEGRATION_DIR}/inbox"
 WWW_DIR="${SCRIPT_DIR}/www"
 PROVISIONED="${INTEGRATION_DIR}/provisioned.json"
-# Akeeba Ticket System, relative to the common projects root.
+# find_repo <path>: the directory of another repository, given relative to the common projects root.
+find_repo() {
+	local dir="${REPO_ROOT}/../../$1"
+	# A nested linked worktree: look next to the main repository.
+	[ -d "${dir}" ] || dir="$(dirname "$(git -C "${REPO_ROOT}" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)")/../../$1"
+	echo "${dir}"
+}
+# Akeeba Ticket System
 ATS_REPO="j5-akeeba/ats"
-ATS_DIR="${REPO_ROOT}/../../${ATS_REPO}"
-# A nested linked worktree: look next to the main repository.
-[ -d "${ATS_DIR}" ] || ATS_DIR="$(dirname "$(git -C "${REPO_ROOT}" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)")/../../${ATS_REPO}"
+ATS_DIR="$(find_repo "${ATS_REPO}")"
+# Paddle Integration, which only exists on Akeeba's own site.
+PADDLE_REPO="j5-akeeba/paddle"
+PADDLE_DIR="$(find_repo "${PADDLE_REPO}")"
 
 cd "${SCRIPT_DIR}"
 
@@ -91,6 +100,13 @@ if [ "${WITH_ATS}" -eq 1 ] && [ ! -f "${ATS_DIR}/build.xml" ]; then
 	WITH_ATS=0
 fi
 
+# Read before the run goes to a remote host, because that needs the working copy.
+WITH_PADDLE=0
+if [ -f .env ] && grep -qE '^E2E_PADDLE=1[[:space:]]*$' .env; then WITH_PADDLE=1; fi
+if [ "${WITH_PADDLE}" -eq 1 ] && [ ! -f "${PADDLE_DIR}/build.xml" ]; then
+	die "E2E_PADDLE=1 in .env, but there is no ${PADDLE_REPO} working copy."
+fi
+
 # ---------------------------------------------------------------------------
 # This machine, or a remote host? In the second case e2e_remote runs all of this there, and exits with its status. See
 # "Remote E2E hosts" in ../buildfiles/README.md.
@@ -108,9 +124,10 @@ E2E_PORTS=(HTTP_PORT)
 E2E_SIBLINGS=()
 E2E_INCLUDE=()
 if [ "${WITH_ATS}" -eq 1 ]; then
-	E2E_SIBLINGS=("${ATS_REPO}")
-	E2E_INCLUDE=("${ATS_REPO}:component/backend/vendor")
+	E2E_SIBLINGS+=("${ATS_REPO}")
+	E2E_INCLUDE+=("${ATS_REPO}:component/backend/vendor")
 fi
+[ "${WITH_PADDLE}" -eq 0 ] || E2E_SIBLINGS+=("${PADDLE_REPO}")
 # Only there after a failed or kept run.
 E2E_RESULTS=(tests/integration/docker/www/php-errors.log)
 E2E_VERSION_FLAGS=("--joomla|-j=" "--php|-p=" "--matrix" "--no-ats")
@@ -183,7 +200,7 @@ if [ "${RUN_MATRIX}" -eq 1 ]; then
 		log "──────── Joomla ${entry%%:*} on PHP ${entry#*:} ────────"
 		"${SCRIPT_PATH}" --joomla="${entry%%:*}" --php="${entry#*:}" "${EXTRA[@]}" -- ${PHPUNIT_ARGS[@]+"${PHPUNIT_ARGS[@]}"} \
 			|| FAILED="${FAILED} ${entry}"
-		# ATS is the same for every pair: build it once.
+		# The extensions are the same for every pair: build them once.
 		EXTRA+=("--skip-build")
 	done
 	echo
@@ -342,28 +359,28 @@ install_joomla() {
 	ok "Joomla is installed"
 }
 
-install_ats() {
-	[ "${WITH_ATS}" -eq 1 ] || return 0
-
+# install_extension <name> <working copy> <package file name pattern> <component>
+install_extension() {
 	local package
 
 	if [ "${SKIP_BUILD}" -eq 0 ]; then
-		command -v phing >/dev/null 2>&1 || die "phing is needed to build ATS. Use --skip-build or --no-ats."
-		log "Building Akeeba Ticket System from its working copy"
-		( cd "${ATS_DIR}" && phing git ) > "${SCRIPT_DIR}/www/ats-build.log" 2>&1 \
-			|| { tail -40 "${SCRIPT_DIR}/www/ats-build.log"; die "ATS could not be built."; }
+		command -v phing >/dev/null 2>&1 || die "phing is needed to build $1. Use --skip-build to install a package which is already built."
+		log "Building $1 from its working copy"
+		( cd "$2" && phing git ) > "${SCRIPT_DIR}/www/$4-build.log" 2>&1 \
+			|| { tail -40 "${SCRIPT_DIR}/www/$4-build.log"; die "$1 could not be built."; }
 	fi
 
-	package="$(ls -t "${ATS_DIR}"/release/pkg_ats-*-pro.zip 2>/dev/null | head -1 || true)"
-	[ -n "${package}" ] || die "There is no ATS Pro package in ${ATS_DIR}/release."
+	# The pattern is not quoted, so that it is expanded.
+	package="$(ls -t "$2"/release/$3 2>/dev/null | head -1 || true)"
+	[ -n "${package}" ] || die "There is no $3 in $2/release."
 	log "Installing $(basename "${package}")"
-	cp "${package}" "${WWW_DIR}/ats.zip"
-	php_cli cli/joomla.php extension:install --path=/var/www/html/ats.zip || die "ATS could not be installed."
-	rm -f "${WWW_DIR}/ats.zip"
+	cp "${package}" "${WWW_DIR}/extension.zip"
+	php_cli cli/joomla.php extension:install --path=/var/www/html/extension.zip || die "$1 could not be installed."
+	rm -f "${WWW_DIR}/extension.zip"
 	# The installer can refuse a package, and still report success.
-	[ -n "$(mysql_cli -N "${DB_NAME}" -e "SELECT extension_id FROM ${DB_PREFIX}extensions WHERE element = 'com_ats' AND type = 'component'" 2>/dev/null)" ] \
-		|| die "Joomla reported success, but ATS is not installed."
-	ok "ATS is installed"
+	[ -n "$(mysql_cli -N "${DB_NAME}" -e "SELECT extension_id FROM ${DB_PREFIX}extensions WHERE element = '$4' AND type = 'component'" 2>/dev/null)" ] \
+		|| die "Joomla reported success, but $1 is not installed."
+	ok "$1 is installed"
 }
 
 provision() {
@@ -411,7 +428,8 @@ fi
 acquire_joomla
 start_services
 install_joomla
-install_ats
+if [ "${WITH_ATS}" -eq 1 ]; then install_extension "Akeeba Ticket System" "${ATS_DIR}" 'pkg_ats-*-pro.zip' com_ats; fi
+if [ "${WITH_PADDLE}" -eq 1 ]; then install_extension "Paddle Integration" "${PADDLE_DIR}" 'pkg_paddle-*.zip' com_paddle; fi
 provision
 
 TEST_STATUS=0

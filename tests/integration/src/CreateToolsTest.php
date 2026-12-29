@@ -265,8 +265,8 @@ final class CreateToolsTest extends IntegrationTestCase
 	{
 		$tools = array_filter(
 			array_keys(self::$mcp->listTools()),
-			// TicketsTest has those.
-			static fn(string $name): bool => str_ends_with($name, '_create') && !str_starts_with($name, 'tickets_')
+			// TicketsTest and PaddleTest have those.
+			static fn(string $name): bool => str_ends_with($name, '_create') && !preg_match('/^(tickets|paddle)_/', $name)
 		);
 
 		$this->assertEqualsCanonicalizing(

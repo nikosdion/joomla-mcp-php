@@ -64,7 +64,7 @@ Where:
 You can add MCP4Joomla to [Claude Code](https://docs.anthropic.com/en/docs/claude-code) using the `claude mcp add` command.
 
 > [!IMPORTANT]
-> MCP4Joomla provides 208 tools across 21 categories. Claude Code cannot handle this many tools reliably — it will only see a subset of them. **You should always use `--categories` to limit the server to only the categories you need for your session.** Use `php mcp4joomla.php list-tools` to see available categories.
+> MCP4Joomla provides 242 tools across 22 categories. Claude Code cannot handle this many tools reliably — it will only see a subset of them. **You should always use `--categories` to limit the server to only the categories you need for your session.** Use `php mcp4joomla.php list-tools` to see available categories.
 
 For example, to work with content articles and contacts:
 
@@ -109,13 +109,14 @@ The `server` command accepts the following optional arguments:
 | `--debug` / `-d` | Enable debug mode (verbose logging of all parameters and API requests/responses). |
 | `--log=PATH` / `-l PATH` | Specify a custom log file path. |
 | `--no-ats` | Exclude all ATS (Akeeba Ticket System) tools. Use this if your site does not have Akeeba Ticket System installed. |
+| `--no-paddle` | Exclude all Paddle tools. Use this unless your site is Akeeba's own; see [The Paddle category](#the-paddle-category). |
 | `--no-schema` | Strip `#[Schema]` descriptions and constraints from tool input schemas, keeping only parameter types and defaults. Reduces context size for LLMs with limited context windows. |
 | `--categories=LIST` / `-c LIST` | Comma-separated list of category names to include (case-insensitive). Only tools from these categories will be exposed. |
 | `--tools=LIST` / `-t LIST` | Comma-separated list of tool names to include. Only these exact tools will be exposed. |
 | `--non-destructive` / `-r` | Only expose read-only tools (no create, update, or delete). |
 | `--forbidden=SECRET` | Block any write-tool call whose parameters contain `SECRET`. Repeat the option for multiple secrets (e.g. `--forbidden=ghp_abc --forbidden=s3cr3t`). The Joomla API token is always protected automatically; use this option for additional secrets such as GitHub tokens, (S)FTP passwords, or any other value you never want written to your site. |
 
-**Precedence:** `--non-destructive` is applied last, after all other filters. `--tools` overrides `--categories`, which overrides `--no-ats`. If `--tools` is given, only those exact tools are exposed. If `--categories` is given, only tools from those categories are discovered. `--no-ats` excludes the Tickets category from discovery.
+**Precedence:** `--non-destructive` is applied last, after all other filters. `--tools` overrides `--categories`, which overrides `--no-ats` and `--no-paddle`. If `--tools` is given, only those exact tools are exposed. If `--categories` is given, only tools from those categories are discovered. `--no-ats` excludes the Tickets category from discovery, and `--no-paddle` the Paddle category.
 
 For example, to start the server with only the Content and Tags categories and debug logging:
 
@@ -139,6 +140,27 @@ For example, to start the server with only the Content and Tags categories and d
 }
 ```
 
+### The Paddle category
+
+> [!IMPORTANT]
+> The tools of the `Paddle` category (`paddle_*`) are **only for Akeeba's own site**. They need Paddle Integration (`com_paddle`), the component which sells subscriptions there. It is not available to anyone else.
+
+On any other site these tools are offered, but every call to them fails. Leave them out with `--no-paddle`, or by choosing the categories you need with `--categories`.
+
+They work with products, bundles, subscriptions, payments, sent emails, sales statistics, customers' user accounts, and the notes of the staff about users. This is personal data. To only let an LLM read it, use `--non-destructive`:
+
+```bash
+php mcp4joomla.php server --categories=Tickets,Paddle --non-destructive
+```
+
+Some of the tools which change something do more than their name says:
+
+* `paddle_subscriptions_create` and `paddle_subscriptions_update` also change the user groups of the customer.
+* `paddle_payments_create` and `paddle_payments_update` only change the record of the payment, unless `runAutomations` is true. Then they can also activate, extend or end the subscription, unblock the customer's account, and email them.
+* `paddle_users_passwordreset` returns a password reset link to the LLM. Whoever has it can take over the account.
+
+The Paddle secret, prices, periods and discounts of a product are neither shown nor changed.
+
 ### Listing available tools
 
 To see all available tool categories and their tools, run:
@@ -154,11 +176,12 @@ This command does not require the `JOOMLA_BASE_URL` or `BEARER_TOKEN` environmen
 > [!IMPORTANT]
 > If you are using LM Studio you **MUST** set the **Context Overflow** to a "Rolling Window" instead of "Truncate Middle". Failure to do so will result in the LLM going into an infinite loop calling the same MCP tool over and over.
 
-The MCP server provides 208 tools across 21 categories. The JSON schema for these tools is quite large. LLMs with small context windows may not be able to use all tools, or may fail as their context is overrun. You can reduce context usage in several ways:
+The MCP server provides 242 tools across 22 categories. The JSON schema for these tools is quite large. LLMs with small context windows may not be able to use all tools, or may fail as their context is overrun. You can reduce context usage in several ways:
 
 * **`--categories`** — Only expose the categories you need (e.g. `--categories=Content,Tags`).
 * **`--tools`** — Only expose specific tools by name (e.g. `--tools=content_articles_list,tags_list`).
 * **`--no-ats`** — Exclude all ATS (Akeeba Ticket System) tools if your site doesn't use ATS.
+* **`--no-paddle`** — Exclude all Paddle tools, which only work on Akeeba's own site.
 * **`--non-destructive`** — Only expose read-only tools, preventing any data modification. Useful as a safety measure.
 * **`--no-schema`** — Strip parameter descriptions and constraints from the tool schemas, significantly reducing context size.
 
@@ -332,7 +355,7 @@ class MyCustomTool
 
 ### User code filtering
 
-User code tools are always discovered regardless of `--categories` and `--no-ats`, but they **are** subject to `--tools`, `--non-destructive`, and `--no-schema` filtering.
+User code tools are always discovered regardless of `--categories`, `--no-ats` and `--no-paddle`, but they **are** subject to `--tools`, `--non-destructive`, and `--no-schema` filtering.
 
 The `list-tools` command shows user code tools under a "UserCode" heading.
 
