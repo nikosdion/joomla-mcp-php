@@ -34,13 +34,16 @@ Content-Type: application/json
 }
 
 ### Change a product
+# An empty price, period or discount goes back to the default of the site.
 PATCH {{baseUrl}}/api/index.php/v1/paddle/products/1
 Authorization: Bearer {{token}}
 Accept: application/vnd.api+json
 Content-Type: application/json
 
 {
-  "usergroups": [2, 9]
+  "usergroups": [2, 9],
+  "price": 59.9,
+  "renewal": ""
 }
 
 ### Delete a product

@@ -123,7 +123,7 @@ MCP4Joomla auto-discovers tools from PHP classes with `#[McpTool]` attributes. T
 
 > **Do not use these tools on any site other than Akeeba's own.** They need Paddle Integration (`com_paddle`), which is not available to anyone else.
 
-- `paddle_products_*`, `paddle_bundles_*` — What is for sale. Prices, periods and discounts are neither shown nor changed
+- `paddle_products_*`, `paddle_bundles_*` — What is for sale. A price, period or discount which is `null` is not set for the product: the site uses the one in `defaults`. To go back to that, name it in `useDefaultFor`
 - `paddle_subscriptions_*` — Subscriptions of customers. Creating or changing one also changes the user groups of the customer
 - `paddle_payments_*` — Records of payments. No money is moved. `runAutomations: true` also changes the subscription and emails the customer; only use it when asked to
 - `paddle_emails_*` — Emails which were sent to customers about their subscriptions: list, read, delete

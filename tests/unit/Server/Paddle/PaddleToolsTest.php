@@ -187,6 +187,18 @@ final class PaddleToolsTest extends TestCase
 				['title' => 'P', 'slug' => 's', 'image' => 'i.png', 'description' => 'd', 'product_url' => '/u', 'paddle_product_id' => '12', 'usergroups' => [2, 9], 'access' => 2, 'enabled' => 0, 'ordering' => 4],
 			],
 			'update product' => ['patch', Products::class, 'updateProduct', ['id' => 3, 'enabled' => 0], 'products/3', ['enabled' => 0]],
+			'create product, prices' => [
+				'post', Products::class, 'createProduct',
+				['title' => 'P', 'price' => 59.9, 'period' => 'P1Y', 'renewalPeriod' => 'P3M', 'renewalGrace' => 'P1M', 'addonDiscount' => 1.5, 'addonNonBundleDiscount' => 2.0, 'renewalDiscount' => 3.0, 'multiRenewalDiscount' => 4.0, 'lateRenewalDiscount' => 0.0, 'fixedExpiration' => '2030-01-31'],
+				'products',
+				['title' => 'P', 'slug' => 'p', 'image' => '', 'access' => 1, 'enabled' => 1, 'price' => 59.9, 'period' => 'P1Y', 'renewal_period' => 'P3M', 'renewgrace' => 'P1M', 'addon' => 1.5, 'addon_nonbundle' => 2, 'renewal' => 3, 'multirenewal' => 4, 'late_renewal' => 0, 'fixed_expiration' => '2030-01-31'],
+			],
+			'update product, prices' => [
+				'patch', Products::class, 'updateProduct',
+				['id' => 3, 'price' => 70.0, 'period' => 'P2Y', 'useDefaultFor' => ['renewal', 'renewgrace'], 'fixedExpiration' => ''],
+				'products/3',
+				['price' => 70, 'period' => 'P2Y', 'fixed_expiration' => '', 'renewal' => '', 'renewgrace' => ''],
+			],
 			'create bundle, defaults' => [
 				'post', Bundles::class, 'createBundle', ['title' => 'My Bundle'], 'bundles',
 				['title' => 'My Bundle', 'slug' => 'my-bundle', 'image' => '', 'enabled' => 1],

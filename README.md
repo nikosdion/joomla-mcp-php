@@ -159,7 +159,9 @@ Some of the tools which change something do more than their name says:
 * `paddle_payments_create` and `paddle_payments_update` only change the record of the payment, unless `runAutomations` is true. Then they can also activate, extend or end the subscription, unblock the customer's account, record that they agreed to the terms of service, and email them.
 * `paddle_users_passwordreset` returns a password reset link to the LLM. Whoever has it can take over the account.
 
-The Paddle secret, prices, periods and discounts of a product are neither shown nor changed.
+The Paddle secret of a product is neither shown nor changed.
+
+The prices, periods and discounts of products need Paddle Integration 1.4.5 or later.
 
 ### Listing available tools
 

@@ -291,6 +291,40 @@ final class PaddleTest extends IntegrationTestCase
 		self::callExpectingError('paddle_products_read', ['id' => $id]);
 	}
 
+	public function testPricesOfAProduct(): void
+	{
+		$own    = [
+			'price' => 59.9, 'period' => 'P6M', 'renewal_period' => 'P2M', 'renewgrace' => 'P2W', 'addon' => 11.5,
+			'addon_nonbundle' => 12, 'renewal' => 13, 'multirenewal' => 14, 'late_renewal' => 0,
+		];
+		$values = static fn(object $product): array => array_replace($own, array_intersect_key((array) $product->attributes, $own));
+		$new    = self::call('paddle_products_create', [
+			'title' => 'Priced ' . self::$unique, 'price' => 59.9, 'period' => 'P6M', 'renewalPeriod' => 'P2M', 'renewalGrace' => 'P2W',
+			'addonDiscount' => 11.5, 'addonNonBundleDiscount' => 12, 'renewalDiscount' => 13, 'multiRenewalDiscount' => 14,
+			'lateRenewalDiscount' => 0, 'fixedExpiration' => '2030-01-31 13:00:00',
+		])->data;
+		$id     = (int) $new->id;
+		$this->afterwards('paddle_products_delete', ['id' => $id]);
+
+		$this->assertEquals($own, $values($new));
+		$this->assertSame('2030-01-31 13:00:00', $new->attributes->fixed_expiration);
+		$this->assertSame('EUR', $new->attributes->currency);
+		$this->assertEqualsCanonicalizing(array_keys($own), array_keys((array) $new->attributes->defaults));
+
+		$listed = array_column(self::call('paddle_products_list', ['filterSearch' => 'id:' . $id])->data, null, 'id')[$id];
+		$this->assertEquals($own, $values($listed));
+
+		$changed = self::call('paddle_products_update', ['id' => $id, 'price' => 70])->data;
+		$this->assertEquals(array_replace($own, ['price' => 70]), $values($changed));
+		$this->assertSame('2030-01-31 13:00:00', $changed->attributes->fixed_expiration);
+
+		$changed = self::call(
+			'paddle_products_update', ['id' => $id, 'useDefaultFor' => array_keys($own), 'fixedExpiration' => '']
+		)->data;
+		$this->assertSame(array_fill_keys(array_keys($own), null), $values($changed));
+		$this->assertNull($changed->attributes->fixed_expiration);
+	}
+
 	public function testDoesNotDeleteAProductWithSubscriptions(): void
 	{
 		self::callExpectingError('paddle_products_delete', ['id' => self::id('zebra', 'product')]);

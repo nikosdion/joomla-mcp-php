@@ -48,7 +48,8 @@ The list, read and statistics tools have `readOnlyHint: true`; no other tool doe
 - **Payment automations** (`_runAutomations`) change the subscription and can email the customer. They run only when the call
   asks for them; the argument defaults to false, and its description says what it does.
 - **Subscriptions**: the descriptions of the tools which save say that this changes the customer's user groups.
-- **Products** take only fields which the API also returns. The price, period and discount fields are left out: an LLM must
+- **Products** take only fields which the API also returns. This includes the price, periods and discounts since
+  `com_paddle` 1.4.5, which returns them together with the defaults of the site; before that they were left out: an LLM must
   not change what it cannot see.
 - List tools offer only the filters and sort columns which `com_paddle` has.
 
