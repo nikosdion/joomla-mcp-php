@@ -457,7 +457,7 @@ This project could not have been possible without the following resources:
 ## Copyright statement
 
 MCP4Joomla – An MCP server for Joomla 5 and later, written in PHP.
-Copyright (C) 2025–2026  Nicholas K. Dionysopoulos
+Copyright (C) 2025–2027  Nicholas K. Dionysopoulos
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU Affero General Public License as published

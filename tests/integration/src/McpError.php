@@ -1,7 +1,7 @@
 <?php
 /**
  * @package   joomla-mcp-php
- * @copyright (c) 2026 Nicholas K. Dionysopoulos
+ * @copyright (c) 2026-2027 Nicholas K. Dionysopoulos
  * @license   AGPL-3.0-or-later
  */
 
